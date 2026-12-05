@@ -5,5 +5,7 @@ const router = Router();
 
 router.get('/', enquiryController.getAllEnquiries);
 router.post('/', enquiryController.createEnquiry);
+router.patch('/:id', enquiryController.updateEnquiryStatus);
+router.delete('/:id', enquiryController.deleteEnquiry);
 
 export default router;

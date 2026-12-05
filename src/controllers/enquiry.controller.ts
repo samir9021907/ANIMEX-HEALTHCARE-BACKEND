@@ -24,6 +24,31 @@ export class EnquiryController {
       next(error);
     }
   };
+
+  updateEnquiryStatus = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const updated = await enquiryService.updateEnquiryStatus(req.params.id, req.body.status);
+      return res.json({
+        success: true,
+        message: 'Enquiry status updated successfully',
+        data: updated,
+      });
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  deleteEnquiry = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      await enquiryService.deleteEnquiry(req.params.id);
+      return res.json({
+        success: true,
+        message: 'Enquiry deleted successfully',
+      });
+    } catch (error) {
+      next(error);
+    }
+  };
 }
 
 export default new EnquiryController();

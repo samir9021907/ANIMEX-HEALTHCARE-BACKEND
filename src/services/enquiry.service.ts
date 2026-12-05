@@ -92,6 +92,62 @@ class EnquiryService {
     this.inMemoryEnquiries.unshift(newEnquiry);
     return newEnquiry;
   }
+
+  async updateEnquiryStatus(id: string, status: string): Promise<IEnquiry> {
+    const allowedStatuses = ['PENDING', 'IN_PROGRESS', 'COMPLETED'];
+    if (!allowedStatuses.includes(status)) {
+      throw new AppError('Invalid enquiry status.', 400);
+    }
+
+    try {
+      const res = await pool.query(
+        'UPDATE enquiries SET status = $1 WHERE id = $2 RETURNING *',
+        [status, id]
+      );
+      if (res.rows && res.rows.length > 0) {
+        const r = res.rows[0];
+        const updated: IEnquiry = {
+          id: r.id,
+          name: r.name,
+          phone: r.phone,
+          email: r.email,
+          district: r.district,
+          state: r.state,
+          subject: r.subject,
+          message: r.message,
+          productId: r.product_id,
+          status: r.status,
+          createdAt: r.created_at ? new Date(r.created_at).toISOString().split('T')[0] : '',
+        };
+        const memIdx = this.inMemoryEnquiries.findIndex(e => e.id === id);
+        if (memIdx !== -1) {
+          this.inMemoryEnquiries[memIdx] = updated;
+        }
+        return updated;
+      }
+    } catch (err: any) {
+      console.warn('Neon DB enquiry status update fallback:', err.message);
+    }
+
+    const memEnq = this.inMemoryEnquiries.find(e => e.id === id);
+    if (memEnq) {
+      memEnq.status = status as IEnquiry['status'];
+      return memEnq;
+    }
+
+    throw new AppError('Enquiry not found', 404);
+  }
+
+  async deleteEnquiry(id: string): Promise<boolean> {
+    try {
+      await pool.query('DELETE FROM enquiries WHERE id = $1', [id]);
+    } catch (err: any) {
+      console.warn('Neon DB enquiry delete fallback:', err.message);
+    }
+
+    this.inMemoryEnquiries = this.inMemoryEnquiries.filter(e => e.id !== id);
+    return true;
+  }
 }
 
 export default new EnquiryService();
