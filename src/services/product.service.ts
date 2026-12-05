@@ -6,6 +6,28 @@ import { AppError } from '../utils/app-error.util';
 class ProductService {
   private inMemoryProducts: IProduct[] = [...(PRODUCTS as any)];
 
+  private mapRowToProduct(r: any): IProduct {
+    return {
+      id: r.id,
+      title: r.title,
+      slug: r.slug,
+      sku: r.sku,
+      category: r.category,
+      summary: r.summary,
+      description: r.description,
+      targetAnimals: r.target_animals || [],
+      isFeatured: r.is_featured,
+      isBestSeller: r.is_bestseller,
+      image: r.image,
+      variants: r.variants || [],
+      benefits: r.benefits || [],
+      ingredients: typeof r.ingredients === 'string' ? JSON.parse(r.ingredients) : (r.ingredients || []),
+      dosage: r.dosage,
+      diseases: r.diseases || [],
+      created_at: r.created_at,
+    };
+  }
+
   async getAllProducts(filters: {
     search?: string;
     animal?: string;
@@ -17,26 +39,7 @@ class ProductService {
     try {
       const res = await pool.query('SELECT * FROM products ORDER BY created_at DESC');
       if (res.rows && res.rows.length > 0) {
-        let list: IProduct[] = res.rows.map((r: any) => ({
-          id: r.id,
-          title: r.title,
-          slug: r.slug,
-          sku: r.sku,
-          category: r.category,
-          summary: r.summary,
-          description: r.description,
-          targetAnimals: r.target_animals || [],
-          isFeatured: r.is_featured,
-          isBestSeller: r.is_bestseller,
-          image: r.image,
-          variants: r.variants || [],
-          benefits: r.benefits || [],
-          ingredients: typeof r.ingredients === 'string' ? JSON.parse(r.ingredients) : (r.ingredients || []),
-          dosage: r.dosage,
-          diseases: r.diseases || [],
-          created_at: r.created_at,
-        }));
-
+        const list: IProduct[] = res.rows.map((r: any) => this.mapRowToProduct(r));
         return this.applyFilters(list, filters);
       }
     } catch (err: any) {
@@ -92,26 +95,7 @@ class ProductService {
     try {
       const res = await pool.query('SELECT * FROM products WHERE id = $1 OR slug = $1 LIMIT 1', [idOrSlug]);
       if (res.rows && res.rows.length > 0) {
-        const r = res.rows[0];
-        return {
-          id: r.id,
-          title: r.title,
-          slug: r.slug,
-          sku: r.sku,
-          category: r.category,
-          summary: r.summary,
-          description: r.description,
-          targetAnimals: r.target_animals || [],
-          isFeatured: r.is_featured,
-          isBestSeller: r.is_bestseller,
-          image: r.image,
-          variants: r.variants || [],
-          benefits: r.benefits || [],
-          ingredients: typeof r.ingredients === 'string' ? JSON.parse(r.ingredients) : (r.ingredients || []),
-          dosage: r.dosage,
-          diseases: r.diseases || [],
-          created_at: r.created_at,
-        };
+        return this.mapRowToProduct(res.rows[0]);
       }
     } catch (err: any) {
       console.warn('Product find fallback:', err.message);
@@ -125,8 +109,9 @@ class ProductService {
   }
 
   async createProduct(data: any): Promise<IProduct> {
-    const id = `prod-${Date.now()}`;
-    const slug = (data.title || '').toLowerCase().replace(/[^a-z0-9]+/g, '-');
+    const id = typeof data.id === 'string' && data.id.trim() ? data.id.trim() : `prod-${Date.now()}`;
+    const rawSlug = (data.slug || data.title || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    const slug = rawSlug || id;
     const newProduct: IProduct = {
       id,
       slug,
@@ -179,15 +164,54 @@ class ProductService {
 
   async updateProduct(id: string, data: any): Promise<IProduct> {
     try {
-      await pool.query(`
+      const res = await pool.query(`
         UPDATE products
         SET title = COALESCE($2, title),
-            summary = COALESCE($3, summary),
-            description = COALESCE($4, description),
+            slug = COALESCE($3, slug),
+            sku = COALESCE($4, sku),
             category = COALESCE($5, category),
-            image = COALESCE($6, image)
+            summary = COALESCE($6, summary),
+            description = COALESCE($7, description),
+            target_animals = COALESCE($8::text[], target_animals),
+            is_featured = COALESCE($9, is_featured),
+            is_bestseller = COALESCE($10, is_bestseller),
+            image = COALESCE($11, image),
+            variants = COALESCE($12::text[], variants),
+            benefits = COALESCE($13::text[], benefits),
+            ingredients = COALESCE($14::jsonb, ingredients),
+            dosage = COALESCE($15, dosage),
+            diseases = COALESCE($16::text[], diseases)
         WHERE id = $1
-      `, [id, data.title, data.summary, data.description, data.category, data.image]);
+        RETURNING *
+      `, [
+        id,
+        data.title ?? null,
+        data.slug ?? null,
+        data.sku ?? null,
+        data.category ?? null,
+        data.summary ?? null,
+        data.description ?? null,
+        Array.isArray(data.targetAnimals) ? data.targetAnimals : null,
+        typeof data.isFeatured === 'boolean' ? data.isFeatured : null,
+        typeof data.isBestSeller === 'boolean' ? data.isBestSeller : null,
+        data.image ?? null,
+        Array.isArray(data.variants) ? data.variants : null,
+        Array.isArray(data.benefits) ? data.benefits : null,
+        Array.isArray(data.ingredients) ? JSON.stringify(data.ingredients) : null,
+        data.dosage ?? null,
+        Array.isArray(data.diseases) ? data.diseases : null,
+      ]);
+
+      if (res.rows && res.rows.length > 0) {
+        const updated = this.mapRowToProduct(res.rows[0]);
+        const memIdx = this.inMemoryProducts.findIndex(p => p.id === id);
+        if (memIdx !== -1) {
+          this.inMemoryProducts[memIdx] = updated;
+        } else {
+          this.inMemoryProducts.unshift(updated);
+        }
+        return updated;
+      }
     } catch (err: any) {
       console.warn('Neon DB update fallback:', err.message);
     }
