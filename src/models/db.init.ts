@@ -1,5 +1,5 @@
 import { pool } from '../config/db';
-import { PRODUCTS, DEALERS, BLOGS, CERTIFICATES } from '../data/seedData';
+import { PRODUCTS, DEALERS, BLOGS, CERTIFICATES, DISEASES } from '../data/seedData';
 
 export const initNeonDatabase = async (): Promise<void> => {
   console.log('⚡ Checking & Initializing Neon Cloud PostgreSQL Tables...');
@@ -85,6 +85,20 @@ export const initNeonDatabase = async (): Promise<void> => {
         title VARCHAR(255) NOT NULL,
         issued_by VARCHAR(255) NOT NULL,
         image_url TEXT NOT NULL
+      );
+    `);
+
+    // 6. Diseases / Veterinary Solutions Table
+    await client.query(`
+      CREATE TABLE IF NOT EXISTS diseases (
+        id VARCHAR(50) PRIMARY KEY,
+        name VARCHAR(255) NOT NULL,
+        slug VARCHAR(255) NOT NULL,
+        summary TEXT,
+        symptoms TEXT,
+        category VARCHAR(100),
+        target_animals TEXT[],
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
       );
     `);
 
@@ -177,6 +191,19 @@ export const initNeonDatabase = async (): Promise<void> => {
         `, [cert.id, cert.title, cert.issuedBy, cert.imageUrl]);
       }
       console.log(`✅ Seeded ${CERTIFICATES.length} certificates to Neon PostgreSQL!`);
+    }
+
+    // Check diseases seeding
+    const disCountRes = await client.query('SELECT COUNT(*) FROM diseases');
+    if (parseInt(disCountRes.rows[0].count, 10) === 0) {
+      for (const dis of DISEASES) {
+        await client.query(`
+          INSERT INTO diseases (id, name, slug, summary, symptoms, category, target_animals)
+          VALUES ($1, $2, $3, $4, $5, $6, $7)
+          ON CONFLICT (id) DO NOTHING;
+        `, [dis.id, dis.name, dis.slug, dis.summary, dis.symptoms, dis.category, dis.targetAnimals]);
+      }
+      console.log(`✅ Seeded ${DISEASES.length} diseases to Neon PostgreSQL!`);
     }
 
     console.log('🚀 Neon Database Schema & Tables Verified & Ready!');

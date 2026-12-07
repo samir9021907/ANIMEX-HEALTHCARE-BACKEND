@@ -1,16 +1,183 @@
 import { pool } from '../config/db';
-import { CATEGORIES, DISEASES, BLOGS, CERTIFICATES, TESTIMONIALS, FAQS, COMPANY_DETAILS } from '../data/seedData';
+import { CATEGORIES, DISEASES, BLOGS, CERTIFICATES, TESTIMONIALS, FAQS, COMPANY_DETAILS, SeedDisease } from '../data/seedData';
 import productService from './product.service';
 import dealerService from './dealer.service';
 import enquiryService from './enquiry.service';
+import { AppError } from '../utils/app-error.util';
 
 class InfoService {
+  private inMemoryDiseases: SeedDisease[] = [...DISEASES];
+
+  private mapRowToDisease(r: any): SeedDisease {
+    return {
+      id: r.id,
+      name: r.name,
+      slug: r.slug,
+      summary: r.summary || '',
+      symptoms: r.symptoms || '',
+      category: r.category || 'Metabolic & Nutrition',
+      targetAnimals: r.target_animals || [],
+    };
+  }
+
+  private async ensureDiseasesTable() {
+    await pool.query(`
+      CREATE TABLE IF NOT EXISTS diseases (
+        id VARCHAR(50) PRIMARY KEY,
+        name VARCHAR(255) NOT NULL,
+        slug VARCHAR(255) NOT NULL,
+        summary TEXT,
+        symptoms TEXT,
+        category VARCHAR(100),
+        target_animals TEXT[],
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+      );
+    `);
+  }
+
+  private async syncLinkedProductsForDisease(diseaseSlug: string, linkedProductIds?: string[]) {
+    if (!Array.isArray(linkedProductIds)) return;
+    try {
+      if (linkedProductIds.length === 0) {
+        await pool.query(
+          `UPDATE products SET diseases = array_remove(COALESCE(diseases, ARRAY[]::text[]), $1)`,
+          [diseaseSlug]
+        );
+      } else {
+        await pool.query(
+          `UPDATE products SET diseases = array_remove(COALESCE(diseases, ARRAY[]::text[]), $1) WHERE NOT (id = ANY($2::text[]))`,
+          [diseaseSlug, linkedProductIds]
+        );
+        await pool.query(
+          `UPDATE products SET diseases = array_append(COALESCE(diseases, ARRAY[]::text[]), $1) WHERE id = ANY($2::text[]) AND NOT ($1 = ANY(COALESCE(diseases, ARRAY[]::text[])))`,
+          [diseaseSlug, linkedProductIds]
+        );
+      }
+    } catch (err: any) {
+      console.warn('Linked products disease sync warning:', err.message);
+    }
+  }
+
   getCategories() {
     return CATEGORIES;
   }
 
-  getDiseases() {
-    return DISEASES;
+  async getDiseases(): Promise<SeedDisease[]> {
+    try {
+      const res = await pool.query('SELECT * FROM diseases ORDER BY created_at DESC');
+      if (res.rows && res.rows.length > 0) {
+        return res.rows.map((r: any) => this.mapRowToDisease(r));
+      }
+    } catch (err: any) {
+      console.warn('⚡ Using memory store for diseases:', err.message);
+    }
+    return this.inMemoryDiseases;
+  }
+
+  async createDisease(data: any): Promise<SeedDisease> {
+    if (!data.name || !String(data.name).trim()) {
+      throw new AppError('Disease name is required.', 400);
+    }
+    const id = typeof data.id === 'string' && data.id.trim() ? data.id.trim() : `dis-${Date.now()}`;
+    const rawSlug = String(data.slug || data.name)
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-|-$/g, '');
+    const slug = rawSlug || id;
+
+    const newDisease: SeedDisease = {
+      id,
+      name: String(data.name).trim(),
+      slug,
+      summary: String(data.summary || '').trim(),
+      symptoms: String(data.symptoms || '').trim(),
+      category: String(data.category || 'Metabolic & Nutrition').trim(),
+      targetAnimals: Array.isArray(data.targetAnimals) && data.targetAnimals.length > 0 ? data.targetAnimals : ['COW', 'BUFFALO'],
+    };
+
+    try {
+      await this.ensureDiseasesTable();
+      await pool.query(
+        `INSERT INTO diseases (id, name, slug, summary, symptoms, category, target_animals)
+         VALUES ($1, $2, $3, $4, $5, $6, $7)`,
+        [
+          newDisease.id,
+          newDisease.name,
+          newDisease.slug,
+          newDisease.summary,
+          newDisease.symptoms,
+          newDisease.category,
+          newDisease.targetAnimals,
+        ]
+      );
+      await this.syncLinkedProductsForDisease(newDisease.slug, data.linkedProductIds);
+    } catch (err: any) {
+      console.warn('Neon DB disease insert fallback:', err.message);
+    }
+
+    this.inMemoryDiseases.unshift(newDisease);
+    return newDisease;
+  }
+
+  async updateDisease(id: string, data: any): Promise<SeedDisease> {
+    try {
+      await this.ensureDiseasesTable();
+      const res = await pool.query(
+        `UPDATE diseases
+         SET name = COALESCE($2, name),
+             summary = COALESCE($3, summary),
+             symptoms = COALESCE($4, symptoms),
+             category = COALESCE($5, category),
+             target_animals = COALESCE($6::text[], target_animals)
+         WHERE id = $1
+         RETURNING *`,
+        [
+          id,
+          data.name ?? null,
+          data.summary ?? null,
+          data.symptoms ?? null,
+          data.category ?? null,
+          Array.isArray(data.targetAnimals) ? data.targetAnimals : null,
+        ]
+      );
+      if (res.rows && res.rows.length > 0) {
+        const updated = this.mapRowToDisease(res.rows[0]);
+        await this.syncLinkedProductsForDisease(updated.slug, data.linkedProductIds);
+        const memIdx = this.inMemoryDiseases.findIndex(d => d.id === id);
+        if (memIdx !== -1) this.inMemoryDiseases[memIdx] = updated;
+        else this.inMemoryDiseases.unshift(updated);
+        return updated;
+      }
+    } catch (err: any) {
+      console.warn('Neon DB disease update fallback:', err.message);
+    }
+
+    const idx = this.inMemoryDiseases.findIndex(d => d.id === id);
+    if (idx !== -1) {
+      this.inMemoryDiseases[idx] = { ...this.inMemoryDiseases[idx], ...data };
+      return this.inMemoryDiseases[idx];
+    }
+
+    throw new AppError('Disease solution not found', 404);
+  }
+
+  async deleteDisease(id: string): Promise<boolean> {
+    try {
+      const existing = await pool.query('SELECT slug FROM diseases WHERE id = $1 LIMIT 1', [id]);
+      const slug = existing.rows?.[0]?.slug;
+      await pool.query('DELETE FROM diseases WHERE id = $1', [id]);
+      if (slug) {
+        await pool.query(
+          `UPDATE products SET diseases = array_remove(COALESCE(diseases, ARRAY[]::text[]), $1)`,
+          [slug]
+        );
+      }
+    } catch (err: any) {
+      console.warn('Neon DB disease delete fallback:', err.message);
+    }
+
+    this.inMemoryDiseases = this.inMemoryDiseases.filter(d => d.id !== id);
+    return true;
   }
 
   async getBlogs() {
