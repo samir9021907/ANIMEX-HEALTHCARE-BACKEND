@@ -6,23 +6,57 @@ import { AppError } from '../utils/app-error.util';
 class DealerService {
   private inMemoryDealers: IDealer[] = [...(DEALERS as any)];
 
+  private mapRowToDealer(r: any): IDealer {
+    return {
+      id: r.id,
+      firmName: r.firm_name,
+      contactName: r.contact_name,
+      phone: r.phone,
+      email: r.email,
+      district: r.district,
+      state: r.state,
+      address: r.address,
+      status: r.status,
+      created_at: r.created_at,
+    };
+  }
+
+  private normalizePhoneDigits(phone: string): string {
+    let digits = String(phone || '').replace(/\D/g, '');
+    if (digits.length === 12 && digits.startsWith('91')) digits = digits.slice(2);
+    if (digits.length === 11 && digits.startsWith('0')) digits = digits.slice(1);
+    return digits;
+  }
+
+  private validateDealerFields(data: any, isPartial = false) {
+    if (!isPartial || data.firmName !== undefined) {
+      if (!data.firmName || String(data.firmName).trim().length < 3) {
+        throw new AppError('Valid Firm / Store Name (min 3 characters) is required.', 400);
+      }
+    }
+    if (!isPartial || data.contactName !== undefined) {
+      if (!data.contactName || String(data.contactName).trim().length < 3) {
+        throw new AppError('Valid Contact Person Name (min 3 characters) is required.', 400);
+      }
+    }
+    if (!isPartial || data.phone !== undefined) {
+      const digits = this.normalizePhoneDigits(data.phone);
+      if (!/^[6-9]\d{9}$/.test(digits)) {
+        throw new AppError('Valid 10-digit Indian mobile number (starting with 6-9) is required.', 400);
+      }
+    }
+    if (data.email && String(data.email).trim()) {
+      if (!/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(String(data.email).trim())) {
+        throw new AppError('Please provide a valid email address.', 400);
+      }
+    }
+  }
+
   async getAllDealers(filters: { state?: string; district?: string }): Promise<IDealer[]> {
     try {
       const res = await pool.query('SELECT * FROM dealers ORDER BY created_at DESC');
       if (res.rows && res.rows.length > 0) {
-        let list: IDealer[] = res.rows.map((r: any) => ({
-          id: r.id,
-          firmName: r.firm_name,
-          contactName: r.contact_name,
-          phone: r.phone,
-          email: r.email,
-          district: r.district,
-          state: r.state,
-          address: r.address,
-          status: r.status,
-          created_at: r.created_at,
-        }));
-
+        const list: IDealer[] = res.rows.map((r: any) => this.mapRowToDealer(r));
         return this.filterDealers(list, filters);
       }
     } catch (err: any) {
@@ -47,20 +81,23 @@ class DealerService {
   }
 
   async registerDealer(data: any): Promise<IDealer> {
-    if (!data.firmName || !data.contactName || !data.phone) {
-      throw new AppError('Firm Name, Contact Name, and Phone are required.', 400);
-    }
+    this.validateDealerFields(data, false);
+
+    const allowedStatuses = ['PENDING', 'APPROVED', 'REJECTED'];
+    const resolvedStatus = allowedStatuses.includes(data.status) ? data.status : 'PENDING';
+    const id = typeof data.id === 'string' && data.id.trim() ? data.id.trim() : `dlr-${Date.now()}`;
+    const cleanDigits = this.normalizePhoneDigits(data.phone);
 
     const newDealer: IDealer = {
-      id: `dlr-${Date.now()}`,
-      firmName: data.firmName,
-      contactName: data.contactName,
-      phone: data.phone,
-      email: data.email || '',
-      district: data.district || '',
-      state: data.state || '',
-      address: data.address || '',
-      status: 'PENDING',
+      id,
+      firmName: String(data.firmName).trim(),
+      contactName: String(data.contactName).trim(),
+      phone: `+91 ${cleanDigits}`,
+      email: data.email ? String(data.email).trim() : '',
+      district: data.district ? String(data.district).trim() : '',
+      state: data.state ? String(data.state).trim() : '',
+      address: data.address ? String(data.address).trim() : '',
+      status: resolvedStatus,
       created_at: new Date(),
     };
 
@@ -83,13 +120,78 @@ class DealerService {
       console.warn('Neon DB dealer insert fallback:', err.message);
     }
 
-    this.inMemoryDealers.push(newDealer);
+    this.inMemoryDealers.unshift(newDealer);
     return newDealer;
   }
 
-  async updateDealerStatus(id: string, status: 'APPROVED' | 'REJECTED'): Promise<IDealer> {
+  async updateDealer(id: string, data: any): Promise<IDealer> {
+    this.validateDealerFields(data, true);
+    const formattedPhone = data.phone !== undefined
+      ? `+91 ${this.normalizePhoneDigits(data.phone)}`
+      : null;
+
     try {
-      await pool.query('UPDATE dealers SET status = $1 WHERE id = $2', [status, id]);
+      const res = await pool.query(`
+        UPDATE dealers
+        SET firm_name = COALESCE($2, firm_name),
+            contact_name = COALESCE($3, contact_name),
+            phone = COALESCE($4, phone),
+            email = COALESCE($5, email),
+            district = COALESCE($6, district),
+            state = COALESCE($7, state),
+            address = COALESCE($8, address),
+            status = COALESCE($9, status)
+        WHERE id = $1
+        RETURNING *
+      `, [
+        id,
+        data.firmName !== undefined ? String(data.firmName).trim() : null,
+        data.contactName !== undefined ? String(data.contactName).trim() : null,
+        formattedPhone,
+        data.email !== undefined ? String(data.email).trim() : null,
+        data.district !== undefined ? String(data.district).trim() : null,
+        data.state !== undefined ? String(data.state).trim() : null,
+        data.address !== undefined ? String(data.address).trim() : null,
+        data.status ?? null,
+      ]);
+
+      if (res.rows && res.rows.length > 0) {
+        const updated = this.mapRowToDealer(res.rows[0]);
+        const memIdx = this.inMemoryDealers.findIndex(d => d.id === id);
+        if (memIdx !== -1) this.inMemoryDealers[memIdx] = updated;
+        else this.inMemoryDealers.unshift(updated);
+        return updated;
+      }
+    } catch (err: any) {
+      console.warn('Neon DB dealer edit fallback:', err.message);
+    }
+
+    const idx = this.inMemoryDealers.findIndex(d => d.id === id);
+    if (idx !== -1) {
+      this.inMemoryDealers[idx] = { ...this.inMemoryDealers[idx], ...data };
+      return this.inMemoryDealers[idx];
+    }
+
+    throw new AppError('Dealer not found', 404);
+  }
+
+  async updateDealerStatus(id: string, status: 'APPROVED' | 'REJECTED' | 'PENDING'): Promise<IDealer> {
+    if (!['APPROVED', 'REJECTED', 'PENDING'].includes(status)) {
+      throw new AppError('Invalid dealer status.', 400);
+    }
+
+    try {
+      const res = await pool.query(
+        'UPDATE dealers SET status = $1 WHERE id = $2 RETURNING *',
+        [status, id]
+      );
+      if (res.rows && res.rows.length > 0) {
+        const updated = this.mapRowToDealer(res.rows[0]);
+        const memIdx = this.inMemoryDealers.findIndex(d => d.id === id);
+        if (memIdx !== -1) this.inMemoryDealers[memIdx] = updated;
+        else this.inMemoryDealers.unshift(updated);
+        return updated;
+      }
     } catch (err: any) {
       console.warn('Neon DB dealer update fallback:', err.message);
     }
@@ -101,6 +203,17 @@ class DealerService {
 
     dealer.status = status;
     return dealer;
+  }
+
+  async deleteDealer(id: string): Promise<boolean> {
+    try {
+      await pool.query('DELETE FROM dealers WHERE id = $1', [id]);
+    } catch (err: any) {
+      console.warn('Neon DB dealer delete fallback:', err.message);
+    }
+
+    this.inMemoryDealers = this.inMemoryDealers.filter(d => d.id !== id);
+    return true;
   }
 }
 

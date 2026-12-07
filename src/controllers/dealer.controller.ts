@@ -43,6 +43,31 @@ export class DealerController {
       next(error);
     }
   };
+
+  updateDealer = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const updated = await dealerService.updateDealer(req.params.id, req.body);
+      return res.json({
+        success: true,
+        message: 'Dealer updated successfully',
+        data: updated,
+      });
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  deleteDealer = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      await dealerService.deleteDealer(req.params.id);
+      return res.json({
+        success: true,
+        message: 'Dealer deleted successfully',
+      });
+    } catch (error) {
+      next(error);
+    }
+  };
 }
 
 export default new DealerController();
