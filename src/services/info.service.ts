@@ -1,5 +1,5 @@
 import { pool } from '../config/db';
-import { CATEGORIES, DISEASES, BLOGS, CERTIFICATES, TESTIMONIALS, FAQS, COMPANY_DETAILS, SeedDisease } from '../data/seedData';
+import { CATEGORIES, DISEASES, BLOGS, CERTIFICATES, TESTIMONIALS, FAQS, COMPANY_DETAILS, SeedDisease, SeedBlog } from '../data/seedData';
 import productService from './product.service';
 import dealerService from './dealer.service';
 import enquiryService from './enquiry.service';
@@ -7,6 +7,36 @@ import { AppError } from '../utils/app-error.util';
 
 class InfoService {
   private inMemoryDiseases: SeedDisease[] = [...DISEASES];
+  private inMemoryBlogs: SeedBlog[] = [...BLOGS];
+
+  private mapRowToBlog(r: any): SeedBlog {
+    return {
+      id: r.id,
+      title: r.title,
+      slug: r.slug,
+      excerpt: r.excerpt || '',
+      content: r.content || '',
+      coverImage: r.cover_image || '/images/calcimex-gold.jpg',
+      category: r.category || 'Livestock Nutrition',
+      date: r.date || new Date().toISOString().split('T')[0],
+    };
+  }
+
+  private async ensureBlogsTable() {
+    await pool.query(`
+      CREATE TABLE IF NOT EXISTS blogs (
+        id VARCHAR(50) PRIMARY KEY,
+        title VARCHAR(255) NOT NULL,
+        slug VARCHAR(255) NOT NULL,
+        excerpt TEXT,
+        content TEXT,
+        cover_image TEXT,
+        category VARCHAR(100),
+        date VARCHAR(50),
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+      );
+    `);
+  }
 
   private mapRowToDisease(r: any): SeedDisease {
     return {
@@ -180,25 +210,116 @@ class InfoService {
     return true;
   }
 
-  async getBlogs() {
+  async getBlogs(): Promise<SeedBlog[]> {
     try {
       const res = await pool.query('SELECT * FROM blogs ORDER BY created_at DESC');
       if (res.rows && res.rows.length > 0) {
-        return res.rows.map((r: any) => ({
-          id: r.id,
-          title: r.title,
-          slug: r.slug,
-          excerpt: r.excerpt,
-          content: r.content,
-          coverImage: r.cover_image,
-          category: r.category,
-          date: r.date,
-        }));
+        return res.rows.map((r: any) => this.mapRowToBlog(r));
       }
     } catch (err: any) {
       console.warn('⚡ Using memory store for blogs:', err.message);
     }
-    return BLOGS;
+    return this.inMemoryBlogs;
+  }
+
+  async createBlog(data: any): Promise<SeedBlog> {
+    if (!data.title || !String(data.title).trim()) {
+      throw new AppError('Article title is required.', 400);
+    }
+    const id = typeof data.id === 'string' && data.id.trim() ? data.id.trim() : `blog-${Date.now()}`;
+    const rawSlug = String(data.slug || data.title)
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-|-$/g, '');
+    const slug = rawSlug || id;
+
+    const newBlog: SeedBlog = {
+      id,
+      title: String(data.title).trim(),
+      slug,
+      excerpt: String(data.excerpt || '').trim(),
+      content: String(data.content || data.excerpt || '').trim(),
+      coverImage: String(data.coverImage || '/images/calcimex-gold.jpg').trim() || '/images/calcimex-gold.jpg',
+      category: String(data.category || 'Livestock Nutrition').trim(),
+      date: String(data.date || new Date().toISOString().split('T')[0]).trim(),
+    };
+
+    try {
+      await this.ensureBlogsTable();
+      await pool.query(
+        `INSERT INTO blogs (id, title, slug, excerpt, content, cover_image, category, date)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`,
+        [
+          newBlog.id,
+          newBlog.title,
+          newBlog.slug,
+          newBlog.excerpt,
+          newBlog.content,
+          newBlog.coverImage,
+          newBlog.category,
+          newBlog.date,
+        ]
+      );
+    } catch (err: any) {
+      console.warn('Neon DB blog insert fallback:', err.message);
+    }
+
+    this.inMemoryBlogs.unshift(newBlog);
+    return newBlog;
+  }
+
+  async updateBlog(id: string, data: any): Promise<SeedBlog> {
+    try {
+      await this.ensureBlogsTable();
+      const res = await pool.query(
+        `UPDATE blogs
+         SET title = COALESCE($2, title),
+             excerpt = COALESCE($3, excerpt),
+             content = COALESCE($4, content),
+             cover_image = COALESCE($5, cover_image),
+             category = COALESCE($6, category),
+             date = COALESCE($7, date)
+         WHERE id = $1
+         RETURNING *`,
+        [
+          id,
+          data.title ?? null,
+          data.excerpt ?? null,
+          data.content ?? null,
+          data.coverImage ?? null,
+          data.category ?? null,
+          data.date ?? null,
+        ]
+      );
+      if (res.rows && res.rows.length > 0) {
+        const updated = this.mapRowToBlog(res.rows[0]);
+        const memIdx = this.inMemoryBlogs.findIndex(b => b.id === id);
+        if (memIdx !== -1) this.inMemoryBlogs[memIdx] = updated;
+        else this.inMemoryBlogs.unshift(updated);
+        return updated;
+      }
+    } catch (err: any) {
+      console.warn('Neon DB blog update fallback:', err.message);
+    }
+
+    const idx = this.inMemoryBlogs.findIndex(b => b.id === id);
+    if (idx !== -1) {
+      this.inMemoryBlogs[idx] = { ...this.inMemoryBlogs[idx], ...data };
+      return this.inMemoryBlogs[idx];
+    }
+
+    throw new AppError('Blog article not found', 404);
+  }
+
+  async deleteBlog(id: string): Promise<boolean> {
+    try {
+      await pool.query('DELETE FROM blogs WHERE id = $1', [id]);
+    } catch (err: any) {
+      console.warn('Neon DB blog delete fallback:', err.message);
+    }
+
+    this.inMemoryBlogs = this.inMemoryBlogs.filter(b => b.id !== id);
+    return true;
   }
 
   async getCertificates() {
