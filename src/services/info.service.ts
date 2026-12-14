@@ -16,7 +16,7 @@ class InfoService {
       slug: r.slug,
       excerpt: r.excerpt || '',
       content: r.content || '',
-      coverImage: r.cover_image || '/images/calcimex-gold.jpg',
+      coverImage: r.cover_image || '',
       category: r.category || 'Livestock Nutrition',
       date: r.date || new Date().toISOString().split('T')[0],
     };
@@ -239,7 +239,7 @@ class InfoService {
       slug,
       excerpt: String(data.excerpt || '').trim(),
       content: String(data.content || data.excerpt || '').trim(),
-      coverImage: String(data.coverImage || '/images/calcimex-gold.jpg').trim() || '/images/calcimex-gold.jpg',
+      coverImage: String(data.coverImage || '').trim(),
       category: String(data.category || 'Livestock Nutrition').trim(),
       date: String(data.date || new Date().toISOString().split('T')[0]).trim(),
     };
