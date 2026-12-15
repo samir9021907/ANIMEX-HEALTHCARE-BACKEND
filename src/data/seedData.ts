@@ -65,8 +65,8 @@ export const COMPANY_DETAILS = {
   tollFree: '1800-123-4567',
   email: 'animexanimalhealthcare@gmail.com',
   directors: [
-    { name: 'Pratik Haridas Rahane', din: '11743257', designation: 'Director', dateOfAppointment: '26-05-2026' },
-    { name: 'Karan Vijay Rahane', din: '11743258', designation: 'Director', dateOfAppointment: '26-05-2026' }
+    { name: 'Karan Vijay Rahane', din: '11743258', designation: 'Director', dateOfAppointment: '26-05-2026' },
+    { name: 'Pratik Haridas Rahane', din: '11743257', designation: 'Director', dateOfAppointment: '26-05-2026' }
   ],
   certifications: ['GMP CERTIFIED', 'ISO 9001:2015 CERTIFIED', 'ROC PUNE REGISTERED']
 };
