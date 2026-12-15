@@ -4,6 +4,7 @@ import productService from './product.service';
 import dealerService from './dealer.service';
 import enquiryService from './enquiry.service';
 import { AppError } from '../utils/app-error.util';
+import { getCached, setCached, invalidateCache } from '../utils/ttl-cache.util';
 
 class InfoService {
   private inMemoryDiseases: SeedDisease[] = [...DISEASES];
@@ -83,6 +84,7 @@ class InfoService {
           [diseaseSlug, linkedProductIds]
         );
       }
+      invalidateCache('products');
     } catch (err: any) {
       console.warn('Linked products disease sync warning:', err.message);
     }
@@ -93,10 +95,17 @@ class InfoService {
   }
 
   async getDiseases(): Promise<SeedDisease[]> {
+    const cached = getCached<SeedDisease[]>('diseases');
+    if (cached && cached.length > 0) {
+      return cached;
+    }
+
     try {
       const res = await pool.query('SELECT * FROM diseases ORDER BY created_at DESC');
       if (res.rows && res.rows.length > 0) {
-        return res.rows.map((r: any) => this.mapRowToDisease(r));
+        const list = res.rows.map((r: any) => this.mapRowToDisease(r));
+        setCached('diseases', list);
+        return list;
       }
     } catch (err: any) {
       console.warn('⚡ Using memory store for diseases:', err.message);
@@ -145,6 +154,7 @@ class InfoService {
       console.warn('Neon DB disease insert fallback:', err.message);
     }
 
+    invalidateCache('diseases');
     this.inMemoryDiseases.unshift(newDisease);
     return newDisease;
   }
@@ -173,6 +183,7 @@ class InfoService {
       if (res.rows && res.rows.length > 0) {
         const updated = this.mapRowToDisease(res.rows[0]);
         await this.syncLinkedProductsForDisease(updated.slug, data.linkedProductIds);
+        invalidateCache('diseases');
         const memIdx = this.inMemoryDiseases.findIndex(d => d.id === id);
         if (memIdx !== -1) this.inMemoryDiseases[memIdx] = updated;
         else this.inMemoryDiseases.unshift(updated);
@@ -182,6 +193,7 @@ class InfoService {
       console.warn('Neon DB disease update fallback:', err.message);
     }
 
+    invalidateCache('diseases');
     const idx = this.inMemoryDiseases.findIndex(d => d.id === id);
     if (idx !== -1) {
       this.inMemoryDiseases[idx] = { ...this.inMemoryDiseases[idx], ...data };
@@ -206,15 +218,24 @@ class InfoService {
       console.warn('Neon DB disease delete fallback:', err.message);
     }
 
+    invalidateCache('diseases');
+    invalidateCache('products');
     this.inMemoryDiseases = this.inMemoryDiseases.filter(d => d.id !== id);
     return true;
   }
 
   async getBlogs(): Promise<SeedBlog[]> {
+    const cached = getCached<SeedBlog[]>('blogs');
+    if (cached && cached.length > 0) {
+      return cached;
+    }
+
     try {
       const res = await pool.query('SELECT * FROM blogs ORDER BY created_at DESC');
       if (res.rows && res.rows.length > 0) {
-        return res.rows.map((r: any) => this.mapRowToBlog(r));
+        const list = res.rows.map((r: any) => this.mapRowToBlog(r));
+        setCached('blogs', list);
+        return list;
       }
     } catch (err: any) {
       console.warn('⚡ Using memory store for blogs:', err.message);
@@ -264,6 +285,7 @@ class InfoService {
       console.warn('Neon DB blog insert fallback:', err.message);
     }
 
+    invalidateCache('blogs');
     this.inMemoryBlogs.unshift(newBlog);
     return newBlog;
   }
@@ -293,6 +315,7 @@ class InfoService {
       );
       if (res.rows && res.rows.length > 0) {
         const updated = this.mapRowToBlog(res.rows[0]);
+        invalidateCache('blogs');
         const memIdx = this.inMemoryBlogs.findIndex(b => b.id === id);
         if (memIdx !== -1) this.inMemoryBlogs[memIdx] = updated;
         else this.inMemoryBlogs.unshift(updated);
@@ -302,6 +325,7 @@ class InfoService {
       console.warn('Neon DB blog update fallback:', err.message);
     }
 
+    invalidateCache('blogs');
     const idx = this.inMemoryBlogs.findIndex(b => b.id === id);
     if (idx !== -1) {
       this.inMemoryBlogs[idx] = { ...this.inMemoryBlogs[idx], ...data };
@@ -318,6 +342,7 @@ class InfoService {
       console.warn('Neon DB blog delete fallback:', err.message);
     }
 
+    invalidateCache('blogs');
     this.inMemoryBlogs = this.inMemoryBlogs.filter(b => b.id !== id);
     return true;
   }

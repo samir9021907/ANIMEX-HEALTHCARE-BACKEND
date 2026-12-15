@@ -2,6 +2,7 @@ import { pool } from '../config/db';
 import { IDealer } from '../interface/dealer.interface';
 import { DEALERS } from '../data/seedData';
 import { AppError } from '../utils/app-error.util';
+import { getCached, setCached, invalidateCache } from '../utils/ttl-cache.util';
 
 class DealerService {
   private inMemoryDealers: IDealer[] = [...(DEALERS as any)];
@@ -53,10 +54,16 @@ class DealerService {
   }
 
   async getAllDealers(filters: { state?: string; district?: string }): Promise<IDealer[]> {
+    const cached = getCached<IDealer[]>('dealers');
+    if (cached && cached.length > 0) {
+      return this.filterDealers(cached, filters);
+    }
+
     try {
       const res = await pool.query('SELECT * FROM dealers ORDER BY created_at DESC');
       if (res.rows && res.rows.length > 0) {
         const list: IDealer[] = res.rows.map((r: any) => this.mapRowToDealer(r));
+        setCached('dealers', list);
         return this.filterDealers(list, filters);
       }
     } catch (err: any) {
@@ -120,6 +127,7 @@ class DealerService {
       console.warn('Neon DB dealer insert fallback:', err.message);
     }
 
+    invalidateCache('dealers');
     this.inMemoryDealers.unshift(newDealer);
     return newDealer;
   }
@@ -157,6 +165,7 @@ class DealerService {
 
       if (res.rows && res.rows.length > 0) {
         const updated = this.mapRowToDealer(res.rows[0]);
+        invalidateCache('dealers');
         const memIdx = this.inMemoryDealers.findIndex(d => d.id === id);
         if (memIdx !== -1) this.inMemoryDealers[memIdx] = updated;
         else this.inMemoryDealers.unshift(updated);
@@ -166,6 +175,7 @@ class DealerService {
       console.warn('Neon DB dealer edit fallback:', err.message);
     }
 
+    invalidateCache('dealers');
     const idx = this.inMemoryDealers.findIndex(d => d.id === id);
     if (idx !== -1) {
       this.inMemoryDealers[idx] = { ...this.inMemoryDealers[idx], ...data };
@@ -187,6 +197,7 @@ class DealerService {
       );
       if (res.rows && res.rows.length > 0) {
         const updated = this.mapRowToDealer(res.rows[0]);
+        invalidateCache('dealers');
         const memIdx = this.inMemoryDealers.findIndex(d => d.id === id);
         if (memIdx !== -1) this.inMemoryDealers[memIdx] = updated;
         else this.inMemoryDealers.unshift(updated);
@@ -196,6 +207,7 @@ class DealerService {
       console.warn('Neon DB dealer update fallback:', err.message);
     }
 
+    invalidateCache('dealers');
     const dealer = this.inMemoryDealers.find(d => d.id === id);
     if (!dealer) {
       throw new AppError('Dealer not found', 404);
@@ -212,6 +224,7 @@ class DealerService {
       console.warn('Neon DB dealer delete fallback:', err.message);
     }
 
+    invalidateCache('dealers');
     this.inMemoryDealers = this.inMemoryDealers.filter(d => d.id !== id);
     return true;
   }

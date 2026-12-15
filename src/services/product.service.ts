@@ -2,6 +2,7 @@ import { pool } from '../config/db';
 import { IProduct } from '../interface/product.interface';
 import { PRODUCTS, CATEGORIES } from '../data/seedData';
 import { AppError } from '../utils/app-error.util';
+import { getCached, setCached, invalidateCache } from '../utils/ttl-cache.util';
 
 class ProductService {
   private inMemoryProducts: IProduct[] = [...(PRODUCTS as any)];
@@ -36,10 +37,16 @@ class ProductService {
     isFeatured?: string;
     isBestSeller?: string;
   }): Promise<IProduct[]> {
+    const cached = getCached<IProduct[]>('products');
+    if (cached && cached.length > 0) {
+      return this.applyFilters(cached, filters);
+    }
+
     try {
       const res = await pool.query('SELECT * FROM products ORDER BY created_at DESC');
       if (res.rows && res.rows.length > 0) {
         const list: IProduct[] = res.rows.map((r: any) => this.mapRowToProduct(r));
+        setCached('products', list);
         return this.applyFilters(list, filters);
       }
     } catch (err: any) {
@@ -158,6 +165,7 @@ class ProductService {
       console.warn('Neon DB insert fallback:', err.message);
     }
 
+    invalidateCache('products');
     this.inMemoryProducts.unshift(newProduct);
     return newProduct;
   }
@@ -204,6 +212,7 @@ class ProductService {
 
       if (res.rows && res.rows.length > 0) {
         const updated = this.mapRowToProduct(res.rows[0]);
+        invalidateCache('products');
         const memIdx = this.inMemoryProducts.findIndex(p => p.id === id);
         if (memIdx !== -1) {
           this.inMemoryProducts[memIdx] = updated;
@@ -216,6 +225,7 @@ class ProductService {
       console.warn('Neon DB update fallback:', err.message);
     }
 
+    invalidateCache('products');
     const idx = this.inMemoryProducts.findIndex(p => p.id === id);
     if (idx !== -1) {
       this.inMemoryProducts[idx] = { ...this.inMemoryProducts[idx], ...data };
@@ -232,6 +242,7 @@ class ProductService {
       console.warn('Neon DB delete fallback:', err.message);
     }
 
+    invalidateCache('products');
     this.inMemoryProducts = this.inMemoryProducts.filter(p => p.id !== id);
     return true;
   }
