@@ -102,6 +102,35 @@ export const initNeonDatabase = async (): Promise<void> => {
       );
     `);
 
+    // 7. Website Visit Analytics Tables
+    await client.query(`
+      CREATE TABLE IF NOT EXISTS site_analytics (
+        id VARCHAR(50) PRIMARY KEY,
+        total_views BIGINT NOT NULL DEFAULT 0,
+        unique_visitors BIGINT NOT NULL DEFAULT 0,
+        today_views BIGINT NOT NULL DEFAULT 0,
+        today_date VARCHAR(20) NOT NULL DEFAULT '',
+        last_visited_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        last_page VARCHAR(120) DEFAULT '#/home',
+        last_origin VARCHAR(255) DEFAULT ''
+      );
+    `);
+    await client.query(`
+      CREATE TABLE IF NOT EXISTS site_visitors (
+        visitor_id VARCHAR(120) PRIMARY KEY,
+        first_seen TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        last_seen TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        visit_count INT NOT NULL DEFAULT 1,
+        last_page VARCHAR(120) DEFAULT '#/home',
+        last_origin VARCHAR(255) DEFAULT ''
+      );
+    `);
+    await client.query(
+      `INSERT INTO site_analytics (id, total_views, unique_visitors, today_views, today_date)
+       VALUES ('main', 0, 0, 0, '')
+       ON CONFLICT (id) DO NOTHING;`
+    );
+
     // Check if products need seeding
     const prodCountRes = await client.query('SELECT COUNT(*) FROM products');
     const prodCount = parseInt(prodCountRes.rows[0].count, 10);

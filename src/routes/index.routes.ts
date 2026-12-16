@@ -7,6 +7,7 @@ import categoryRoutes from './category.routes';
 import diseaseRoutes from './disease.routes';
 import blogRoutes from './blog.routes';
 import infoRoutes from './info.routes';
+import analyticsRoutes from './analytics.routes';
 
 const router = Router();
 
@@ -18,6 +19,7 @@ router.use('/enquiries', enquiryRoutes);
 router.use('/categories', categoryRoutes);
 router.use('/diseases', diseaseRoutes);
 router.use('/blogs', blogRoutes);
+router.use('/analytics', analyticsRoutes);
 router.use('/', infoRoutes);
 
 export default router;
