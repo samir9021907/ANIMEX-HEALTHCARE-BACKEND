@@ -1,13 +1,15 @@
-import { Request, Response, NextFunction } from 'express';
+import { Response, NextFunction } from 'express';
 import dealerService from '../services/dealer.service';
+import { AuthenticatedRequest } from '../middlewares/auth.middleware';
 import { successResponse } from '../utils/response.util';
 
 export class DealerController {
-  getAllDealers = async (req: Request, res: Response, next: NextFunction) => {
+  getAllDealers = async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
     try {
       const filters = {
         state: req.query.state as string,
         district: req.query.district as string,
+        includePending: Boolean(req.user),
       };
 
       const dealers = await dealerService.getAllDealers(filters);
@@ -17,9 +19,10 @@ export class DealerController {
     }
   };
 
-  registerDealer = async (req: Request, res: Response, next: NextFunction) => {
+  registerDealer = async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
     try {
-      const dealer = await dealerService.registerDealer(req.body);
+      const isAdmin = Boolean(req.user);
+      const dealer = await dealerService.registerDealer(req.body, isAdmin);
       return res.status(201).json({
         success: true,
         message: 'Dealer registration submitted successfully! Our marketing team will get in touch.',
@@ -30,10 +33,10 @@ export class DealerController {
     }
   };
 
-  updateStatus = async (req: Request, res: Response, next: NextFunction) => {
+  updateStatus = async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
     try {
       const { status } = req.body;
-      const updated = await dealerService.updateDealerStatus(req.params.id, status);
+      const updated = await dealerService.updateDealerStatus(String(req.params.id), status);
       return res.json({
         success: true,
         message: `Dealer status updated to ${status}`,
@@ -44,9 +47,9 @@ export class DealerController {
     }
   };
 
-  updateDealer = async (req: Request, res: Response, next: NextFunction) => {
+  updateDealer = async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
     try {
-      const updated = await dealerService.updateDealer(req.params.id, req.body);
+      const updated = await dealerService.updateDealer(String(req.params.id), req.body);
       return res.json({
         success: true,
         message: 'Dealer updated successfully',
@@ -57,9 +60,9 @@ export class DealerController {
     }
   };
 
-  deleteDealer = async (req: Request, res: Response, next: NextFunction) => {
+  deleteDealer = async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
     try {
-      await dealerService.deleteDealer(req.params.id);
+      await dealerService.deleteDealer(String(req.params.id));
       return res.json({
         success: true,
         message: 'Dealer deleted successfully',

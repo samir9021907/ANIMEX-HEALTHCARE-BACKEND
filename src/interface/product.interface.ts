@@ -22,5 +22,9 @@ export interface IProduct {
   ingredients: ProductIngredient[];
   dosage: string;
   diseases: string[];
+  mrp?: string;
+  storageInfo?: string;
+  rating?: number;
+  reviewCount?: number;
   created_at?: string | Date;
 }

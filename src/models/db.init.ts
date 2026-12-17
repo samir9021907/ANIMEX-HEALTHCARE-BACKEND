@@ -1,5 +1,6 @@
 import { pool } from '../config/db';
-import { PRODUCTS, DEALERS, BLOGS, CERTIFICATES, DISEASES } from '../data/seedData';
+import { PRODUCTS, DEALERS, BLOGS, CERTIFICATES, DISEASES, PRODUCT_REVIEWS, COMPANY_DETAILS } from '../data/seedData';
+import { hashPassword } from '../utils/password.util';
 
 export const initNeonDatabase = async (): Promise<void> => {
   console.log('⚡ Checking & Initializing Neon Cloud PostgreSQL Tables...');
@@ -26,9 +27,13 @@ export const initNeonDatabase = async (): Promise<void> => {
         ingredients JSONB,
         dosage TEXT,
         diseases TEXT[],
+        mrp VARCHAR(120) DEFAULT '',
+        storage_info TEXT DEFAULT '',
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
       );
     `);
+    await client.query(`ALTER TABLE products ADD COLUMN IF NOT EXISTS mrp VARCHAR(120) DEFAULT '';`);
+    await client.query(`ALTER TABLE products ADD COLUMN IF NOT EXISTS storage_info TEXT DEFAULT '';`);
 
     // 2. Dealers Table
     await client.query(`
@@ -131,6 +136,115 @@ export const initNeonDatabase = async (): Promise<void> => {
        ON CONFLICT (id) DO NOTHING;`
     );
 
+    // 8. Portal Users Table (Real Auth & Role-Based Tab Access)
+    await client.query(`
+      CREATE TABLE IF NOT EXISTS portal_users (
+        id VARCHAR(60) PRIMARY KEY,
+        name VARCHAR(150) NOT NULL,
+        email VARCHAR(150) UNIQUE NOT NULL,
+        phone VARCHAR(30) DEFAULT '',
+        password_hash TEXT NOT NULL,
+        role VARCHAR(100) NOT NULL DEFAULT 'Portal Staff',
+        allowed_tabs TEXT[] NOT NULL DEFAULT ARRAY['overview'],
+        is_owner BOOLEAN NOT NULL DEFAULT false,
+        active BOOLEAN NOT NULL DEFAULT true,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+      );
+    `);
+
+    const usersCountRes = await client.query('SELECT COUNT(*) FROM portal_users');
+    if (parseInt(usersCountRes.rows[0].count, 10) === 0) {
+      const defaultPassHash = hashPassword(process.env.DEFAULT_ADMIN_PASSWORD || 'admin123');
+      await client.query(
+        `INSERT INTO portal_users (id, name, email, phone, password_hash, role, allowed_tabs, is_owner, active)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
+         ON CONFLICT (id) DO NOTHING;`,
+        [
+          'usr-owner-1',
+          'Karan Rahane & Pratik Rahane',
+          'admin@animexhealth.com',
+          '8999323908',
+          defaultPassHash,
+          'Owner Enterprise',
+          ['ALL'],
+          true,
+          true,
+        ]
+      );
+      console.log('✅ Seeded default Owner account in Neon PostgreSQL!');
+    }
+
+    // 9. Product Reviews & Ratings Table
+    await client.query(`
+      CREATE TABLE IF NOT EXISTS product_reviews (
+        id VARCHAR(60) PRIMARY KEY,
+        product_id VARCHAR(60) NOT NULL,
+        reviewer_name VARCHAR(150) NOT NULL,
+        location VARCHAR(150) DEFAULT '',
+        animal_type VARCHAR(120) DEFAULT '',
+        rating INT NOT NULL CHECK (rating >= 1 AND rating <= 5),
+        comment TEXT NOT NULL,
+        verified BOOLEAN NOT NULL DEFAULT false,
+        status VARCHAR(30) NOT NULL DEFAULT 'APPROVED',
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+      );
+    `);
+
+    const revCountRes = await client.query('SELECT COUNT(*) FROM product_reviews');
+    if (parseInt(revCountRes.rows[0].count, 10) === 0) {
+      for (const rev of PRODUCT_REVIEWS) {
+        await client.query(
+          `INSERT INTO product_reviews (id, product_id, reviewer_name, location, animal_type, rating, comment, verified, status)
+           VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
+           ON CONFLICT (id) DO NOTHING;`,
+          [rev.id, rev.productId, rev.reviewerName, rev.location, rev.animalType, rev.rating, rev.comment, rev.verified, rev.status]
+        );
+      }
+      console.log(`✅ Seeded ${PRODUCT_REVIEWS.length} product reviews to Neon PostgreSQL!`);
+    }
+
+    // 10. Company Settings Table
+    await client.query(`
+      CREATE TABLE IF NOT EXISTS company_settings (
+        id VARCHAR(50) PRIMARY KEY,
+        settings JSONB NOT NULL,
+        updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+      );
+    `);
+    await client.query(
+      `INSERT INTO company_settings (id, settings)
+       VALUES ('main', $1)
+       ON CONFLICT (id) DO NOTHING;`,
+      [JSON.stringify(COMPANY_DETAILS)]
+    );
+
+    // 11. Quotations Table
+    await client.query(`
+      CREATE TABLE IF NOT EXISTS quotations (
+        id VARCHAR(80) PRIMARY KEY,
+        quotation_no VARCHAR(80) NOT NULL,
+        status VARCHAR(40) NOT NULL DEFAULT 'SENT',
+        data JSONB NOT NULL,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+      );
+    `);
+
+    // 12. Customer Accounts Table (Farmers, Veterinarians, Dealers)
+    await client.query(`
+      CREATE TABLE IF NOT EXISTS customer_users (
+        id VARCHAR(80) PRIMARY KEY,
+        full_name VARCHAR(150) NOT NULL,
+        phone VARCHAR(30) UNIQUE NOT NULL,
+        email VARCHAR(150) DEFAULT '',
+        district VARCHAR(120) DEFAULT '',
+        role VARCHAR(80) NOT NULL DEFAULT 'Farmer / Dairy Owner',
+        password_hash TEXT NOT NULL,
+        avatar_url TEXT DEFAULT '',
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+      );
+    `);
+
     // Check if products need seeding
     const prodCountRes = await client.query('SELECT COUNT(*) FROM products');
     const prodCount = parseInt(prodCountRes.rows[0].count, 10);
@@ -139,8 +253,8 @@ export const initNeonDatabase = async (): Promise<void> => {
       console.log('🌾 Seeding initial veterinary catalog into Neon DB products table...');
       for (const prod of PRODUCTS) {
         await client.query(`
-          INSERT INTO products (id, title, slug, sku, category, summary, description, target_animals, is_featured, is_bestseller, image, variants, benefits, ingredients, dosage, diseases)
-          VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16)
+          INSERT INTO products (id, title, slug, sku, category, summary, description, target_animals, is_featured, is_bestseller, image, variants, benefits, ingredients, dosage, diseases, mrp, storage_info)
+          VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18)
           ON CONFLICT (id) DO NOTHING;
         `, [
           prod.id,
@@ -158,7 +272,9 @@ export const initNeonDatabase = async (): Promise<void> => {
           prod.benefits,
           JSON.stringify(prod.ingredients),
           prod.dosage,
-          prod.diseases || []
+          prod.diseases || [],
+          prod.mrp || '',
+          prod.storageInfo || ''
         ]);
       }
       console.log(`✅ Seeded ${PRODUCTS.length} products to Neon PostgreSQL!`);

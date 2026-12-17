@@ -1,7 +1,7 @@
 import express, { Request, Response } from 'express';
 import dotenv from 'dotenv';
 import { ENV } from './config/env.config';
-import { connectDatabase } from './config/db';
+import { connectDatabase, isDatabaseConnected } from './config/db';
 import { initNeonDatabase } from './models/db.init';
 import { corsMiddleware } from './middlewares/cors.middleware';
 import { errorMiddleware } from './middlewares/error.middleware';
@@ -18,10 +18,14 @@ app.use(corsMiddleware);
 
 // ─── Health Check Route ───────────────────────────────────────────────────────
 app.get('/health', (req: Request, res: Response) => {
+  const dbOk = isDatabaseConnected();
   res.json({
     status: 'OK',
     message: 'ANIMEX Animal Health Care API Engine Active',
-    database: 'Neon PostgreSQL (Connected)',
+    database: dbOk
+      ? 'Neon PostgreSQL (Connected)'
+      : 'Local Persistent Store (PostgreSQL fallback active)',
+    dbConnected: dbOk,
     timestamp: new Date().toISOString(),
   });
 });

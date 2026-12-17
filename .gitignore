@@ -24,3 +24,6 @@ Thumbs.db
 # Prisma generated
 prisma/*.db
 prisma/*.db-journal
+
+# Local fallback store
+.data/

@@ -32,8 +32,17 @@ export class InfoController {
 
   getCompanyDetails = async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const data = infoService.getCompanyDetails();
+      const data = await infoService.getCompanyDetails();
       return successResponse(res, data);
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  updateCompanyDetails = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const data = await infoService.updateCompanyDetails(req.body || {});
+      return successResponse(res, data, 'Company settings saved and synced live.');
     } catch (error) {
       next(error);
     }

@@ -1,5 +1,6 @@
-import { pool } from '../config/db';
+import { pool, isDatabaseConnected } from '../config/db';
 import { getCached, setCached, invalidateCache } from '../utils/ttl-cache.util';
+import { getLocalCollection, setLocalCollection } from '../utils/local-store.util';
 
 export interface SiteVisitStats {
   totalViews: number;
@@ -90,47 +91,49 @@ class AnalyticsService {
     const page = String(payload.page || '#/home').trim().slice(0, 120) || '#/home';
     const origin = String(payload.origin || '').trim().slice(0, 255);
 
-    try {
-      await this.ensureTables();
+    if (isDatabaseConnected()) {
+      try {
+        await this.ensureTables();
 
-      const visitorRes = await pool.query(
-        `INSERT INTO site_visitors (visitor_id, last_page, last_origin, visit_count, first_seen, last_seen)
-         VALUES ($1, $2, $3, 1, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
-         ON CONFLICT (visitor_id) DO UPDATE SET
-           visit_count = site_visitors.visit_count + 1,
-           last_seen = CURRENT_TIMESTAMP,
-           last_page = EXCLUDED.last_page,
-           last_origin = EXCLUDED.last_origin
-         RETURNING (xmax = 0) AS is_new_visitor;`,
-        [visitorId, page, origin]
-      );
+        const visitorRes = await pool.query(
+          `INSERT INTO site_visitors (visitor_id, last_page, last_origin, visit_count, first_seen, last_seen)
+           VALUES ($1, $2, $3, 1, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+           ON CONFLICT (visitor_id) DO UPDATE SET
+             visit_count = site_visitors.visit_count + 1,
+             last_seen = CURRENT_TIMESTAMP,
+             last_page = EXCLUDED.last_page,
+             last_origin = EXCLUDED.last_origin
+           RETURNING (xmax = 0) AS is_new_visitor;`,
+          [visitorId, page, origin]
+        );
 
-      const isNewVisitor = visitorRes.rows[0]?.is_new_visitor ? 1 : 0;
+        const isNewVisitor = visitorRes.rows[0]?.is_new_visitor ? 1 : 0;
 
-      const statsRes = await pool.query(
-        `UPDATE site_analytics
-         SET
-           total_views = total_views + 1,
-           unique_visitors = unique_visitors + $1,
-           today_views = CASE WHEN today_date = $2 THEN today_views + 1 ELSE 1 END,
-           today_date = $2,
-           last_visited_at = CURRENT_TIMESTAMP,
-           last_page = $3,
-           last_origin = $4
-         WHERE id = 'main'
-         RETURNING total_views, unique_visitors, today_views, today_date, last_visited_at, last_page;`,
-        [isNewVisitor, todayIst, page, origin]
-      );
+        const statsRes = await pool.query(
+          `UPDATE site_analytics
+           SET
+             total_views = total_views + 1,
+             unique_visitors = unique_visitors + $1,
+             today_views = CASE WHEN today_date = $2 THEN today_views + 1 ELSE 1 END,
+             today_date = $2,
+             last_visited_at = CURRENT_TIMESTAMP,
+             last_page = $3,
+             last_origin = $4
+           WHERE id = 'main'
+           RETURNING total_views, unique_visitors, today_views, today_date, last_visited_at, last_page;`,
+          [isNewVisitor, todayIst, page, origin]
+        );
 
-      if (statsRes.rows[0]) {
-        const mapped = this.mapRow(statsRes.rows[0]);
-        this.inMemoryStats = { ...mapped };
-        invalidateCache(ANALYTICS_CACHE_KEY);
-        setCached(ANALYTICS_CACHE_KEY, mapped, ANALYTICS_CACHE_TTL_MS);
-        return mapped;
+        if (statsRes.rows[0]) {
+          const mapped = this.mapRow(statsRes.rows[0]);
+          this.inMemoryStats = { ...mapped };
+          invalidateCache(ANALYTICS_CACHE_KEY);
+          setCached(ANALYTICS_CACHE_KEY, mapped, ANALYTICS_CACHE_TTL_MS);
+          return mapped;
+        }
+      } catch (err: any) {
+        console.warn('Neon DB recordVisit fallback:', err.message);
       }
-    } catch (err: any) {
-      console.warn('Neon DB recordVisit fallback:', err.message);
     }
 
     // Resilient fallback if Neon DB is unavailable
@@ -150,6 +153,7 @@ class AnalyticsService {
 
     invalidateCache(ANALYTICS_CACHE_KEY);
     setCached(ANALYTICS_CACHE_KEY, { ...this.inMemoryStats }, ANALYTICS_CACHE_TTL_MS);
+    setLocalCollection('site_analytics', { ...this.inMemoryStats });
     return { ...this.inMemoryStats };
   }
 
@@ -159,23 +163,27 @@ class AnalyticsService {
       if (cached) return cached;
     }
 
-    try {
-      await this.ensureTables();
-      const res = await pool.query(
-        `SELECT total_views, unique_visitors, today_views, today_date, last_visited_at, last_page
-         FROM site_analytics
-         WHERE id = 'main'
-         LIMIT 1;`
-      );
-      if (res.rows[0]) {
-        const mapped = this.mapRow(res.rows[0]);
-        this.inMemoryStats = { ...mapped };
-        setCached(ANALYTICS_CACHE_KEY, mapped, ANALYTICS_CACHE_TTL_MS);
-        return mapped;
+    if (isDatabaseConnected()) {
+      try {
+        await this.ensureTables();
+        const res = await pool.query(
+          `SELECT total_views, unique_visitors, today_views, today_date, last_visited_at, last_page
+           FROM site_analytics
+           WHERE id = 'main'
+           LIMIT 1;`
+        );
+        if (res.rows[0]) {
+          const mapped = this.mapRow(res.rows[0]);
+          this.inMemoryStats = { ...mapped };
+          setCached(ANALYTICS_CACHE_KEY, mapped, ANALYTICS_CACHE_TTL_MS);
+          return mapped;
+        }
+      } catch (err: any) {
+        console.warn('Neon DB getVisitStats fallback:', err.message);
       }
-    } catch (err: any) {
-      console.warn('Neon DB getVisitStats fallback:', err.message);
     }
+    const stored = getLocalCollection('site_analytics', this.inMemoryStats);
+    this.inMemoryStats = { ...stored };
 
     const todayIst = getIstDate();
     if (this.inMemoryStats.todayDate !== todayIst) {
