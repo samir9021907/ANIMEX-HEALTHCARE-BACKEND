@@ -11,13 +11,17 @@ export interface IProduct {
   slug: string;
   sku: string;
   category: string;
+  subCategory?: string;
   summary: string;
   description: string;
   targetAnimals: AnimalType[] | string[];
   isFeatured?: boolean;
   isBestSeller?: boolean;
   image: string;
+  images?: string[];
+  videoUrl?: string;
   variants: string[];
+  variantMrps?: Record<string, string>;
   benefits: string[];
   ingredients: ProductIngredient[];
   dosage: string;

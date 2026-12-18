@@ -34,6 +34,10 @@ export const initNeonDatabase = async (): Promise<void> => {
     `);
     await client.query(`ALTER TABLE products ADD COLUMN IF NOT EXISTS mrp VARCHAR(120) DEFAULT '';`);
     await client.query(`ALTER TABLE products ADD COLUMN IF NOT EXISTS storage_info TEXT DEFAULT '';`);
+    await client.query(`ALTER TABLE products ADD COLUMN IF NOT EXISTS sub_category VARCHAR(120) DEFAULT '';`);
+    await client.query(`ALTER TABLE products ADD COLUMN IF NOT EXISTS images JSONB DEFAULT '[]'::jsonb;`);
+    await client.query(`ALTER TABLE products ADD COLUMN IF NOT EXISTS variant_mrps JSONB DEFAULT '{}'::jsonb;`);
+    await client.query(`ALTER TABLE products ADD COLUMN IF NOT EXISTS video_url TEXT DEFAULT '';`);
 
     // 2. Dealers Table
     await client.query(`
@@ -254,30 +258,43 @@ export const initNeonDatabase = async (): Promise<void> => {
       );
     `);
 
-    // Check if products need seeding
+    // Check if products need seeding or Amazon-catalog V2 angle/subcategory backfill
     const prodCountRes = await client.query('SELECT COUNT(*) FROM products');
     const prodCount = parseInt(prodCountRes.rows[0].count, 10);
+    const missingAnglesRes = await client.query(
+      "SELECT COUNT(*) FROM products WHERE COALESCE(sub_category, '') = '' OR images IS NULL OR jsonb_array_length(images) = 0"
+    );
+    const needsCatalogV2Sync = prodCount < PRODUCTS.length || parseInt(missingAnglesRes.rows[0].count, 10) > 0;
 
-    if (prodCount === 0) {
-      console.log('🌾 Seeding initial veterinary catalog into Neon DB products table...');
+    if (prodCount === 0 || needsCatalogV2Sync) {
+      console.log('🌾 Syncing veterinary catalog & multi-angle studio images into Neon DB products table...');
       for (const prod of PRODUCTS) {
         await client.query(`
-          INSERT INTO products (id, title, slug, sku, category, summary, description, target_animals, is_featured, is_bestseller, image, variants, benefits, ingredients, dosage, diseases, mrp, storage_info)
-          VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18)
-          ON CONFLICT (id) DO NOTHING;
+          INSERT INTO products (id, title, slug, sku, category, sub_category, summary, description, target_animals, is_featured, is_bestseller, image, images, video_url, variants, variant_mrps, benefits, ingredients, dosage, diseases, mrp, storage_info)
+          VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22)
+          ON CONFLICT (id) DO UPDATE SET
+            sub_category = COALESCE(NULLIF(products.sub_category, ''), EXCLUDED.sub_category),
+            image = CASE WHEN COALESCE(products.sub_category, '') = '' THEN EXCLUDED.image ELSE products.image END,
+            images = CASE WHEN products.images IS NULL OR jsonb_array_length(products.images) = 0 THEN EXCLUDED.images ELSE products.images END,
+            variant_mrps = CASE WHEN products.variant_mrps IS NULL OR products.variant_mrps = '{}'::jsonb THEN EXCLUDED.variant_mrps ELSE products.variant_mrps END,
+            video_url = COALESCE(NULLIF(products.video_url, ''), EXCLUDED.video_url);
         `, [
           prod.id,
           prod.title,
           prod.slug,
           prod.sku,
           prod.category,
+          (prod as any).subCategory || '',
           prod.summary,
           prod.description,
           prod.targetAnimals,
           prod.isFeatured || false,
           prod.isBestSeller || false,
           prod.image,
+          JSON.stringify((prod as any).images || [prod.image]),
+          (prod as any).videoUrl || '',
           prod.variants,
+          JSON.stringify((prod as any).variantMrps || {}),
           prod.benefits,
           JSON.stringify(prod.ingredients),
           prod.dosage,
@@ -286,7 +303,7 @@ export const initNeonDatabase = async (): Promise<void> => {
           prod.storageInfo || ''
         ]);
       }
-      console.log(`✅ Seeded ${PRODUCTS.length} products to Neon PostgreSQL!`);
+      console.log(`✅ Synced ${PRODUCTS.length} products cleanly in Neon PostgreSQL!`);
     }
 
     // Check dealers seeding

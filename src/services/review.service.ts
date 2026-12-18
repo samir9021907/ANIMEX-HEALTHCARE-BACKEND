@@ -1,93 +1,121 @@
 import { pool, isDatabaseConnected } from '../config/db';
 import { PRODUCT_REVIEWS, SeedReview } from '../data/seedData';
 import { AppError } from '../utils/app-error.util';
+import { getCached, setCached, invalidateCache } from '../utils/ttl-cache.util';
 import { getLocalCollection, setLocalCollection } from '../utils/local-store.util';
-import { invalidateCache } from '../utils/ttl-cache.util';
 
 const REVIEWS_KEY = 'product_reviews';
+const REVIEWS_CACHE_KEY = 'product_reviews_all';
+const ALLOWED_STATUSES: SeedReview['status'][] = ['APPROVED', 'PENDING', 'HIDDEN'];
 
-const mapRow = (r: any): SeedReview => ({
-  id: r.id,
-  productId: r.product_id,
-  reviewerName: r.reviewer_name,
-  location: r.location || '',
-  animalType: r.animal_type || '',
-  rating: Number(r.rating || 5),
-  comment: r.comment,
-  verified: Boolean(r.verified),
-  status: (r.status || 'APPROVED') as SeedReview['status'],
-  createdAt: r.created_at ? new Date(r.created_at).toISOString().split('T')[0] : '',
-});
+export interface RatingSummary {
+  rating: number;
+  reviewCount: number;
+}
 
-export class ReviewService {
-  private async loadAll(): Promise<SeedReview[]> {
+class ReviewService {
+  private mapRowToReview(r: any): SeedReview {
+    return {
+      id: r.id,
+      productId: r.product_id,
+      reviewerName: r.reviewer_name,
+      location: r.location || '',
+      animalType: r.animal_type || '',
+      rating: Number(r.rating || 5),
+      comment: r.comment,
+      verified: Boolean(r.verified),
+      status: (r.status || 'APPROVED') as SeedReview['status'],
+      createdAt: r.created_at ? new Date(r.created_at).toISOString().split('T')[0] : '',
+    };
+  }
+
+  private async fetchAllStoredReviews(): Promise<SeedReview[]> {
+    const cached = getCached<SeedReview[]>(REVIEWS_CACHE_KEY);
+    if (cached) {
+      return cached;
+    }
+
     if (isDatabaseConnected()) {
       try {
         const res = await pool.query('SELECT * FROM product_reviews ORDER BY created_at DESC');
         if (res.rows && res.rows.length > 0) {
-          return res.rows.map(mapRow);
+          const list = res.rows.map((r: any) => this.mapRowToReview(r));
+          setCached(REVIEWS_CACHE_KEY, list);
+          return list;
         }
       } catch (err: any) {
-        console.warn('Reviews DB read fallback:', err.message);
+        console.warn('⚡ Using persistent local store for product reviews:', err.message);
       }
     }
+
     return getLocalCollection<SeedReview[]>(REVIEWS_KEY, PRODUCT_REVIEWS);
   }
 
-  async getAllReviews(includeHidden = false): Promise<SeedReview[]> {
-    const all = await this.loadAll();
-    if (includeHidden) return all;
-    return all.filter((r) => r.status === 'APPROVED');
-  }
+  async getRatingSummaryMap(): Promise<Record<string, RatingSummary>> {
+    const reviews = await this.fetchAllStoredReviews();
+    const totals: Record<string, { sum: number; count: number }> = {};
 
-  async getReviewsByProduct(productId: string): Promise<SeedReview[]> {
-    const all = await this.loadAll();
-    return all.filter((r) => r.productId === productId && r.status === 'APPROVED');
-  }
-
-  async getRatingSummaryMap(): Promise<Record<string, { rating: number; reviewCount: number }>> {
-    const approved = await this.getAllReviews(false);
-    const grouped: Record<string, { sum: number; count: number }> = {};
-    for (const r of approved) {
-      if (!grouped[r.productId]) grouped[r.productId] = { sum: 0, count: 0 };
-      grouped[r.productId].sum += Number(r.rating || 5);
-      grouped[r.productId].count += 1;
+    for (const rev of reviews) {
+      if (rev.status !== 'APPROVED') continue;
+      if (!totals[rev.productId]) {
+        totals[rev.productId] = { sum: 0, count: 0 };
+      }
+      totals[rev.productId].sum += Number(rev.rating || 0);
+      totals[rev.productId].count += 1;
     }
-    const out: Record<string, { rating: number; reviewCount: number }> = {};
-    for (const [pid, stats] of Object.entries(grouped)) {
-      out[pid] = {
-        rating: Math.round((stats.sum / stats.count) * 10) / 10,
-        reviewCount: stats.count,
+
+    const summaryMap: Record<string, RatingSummary> = {};
+    for (const [productId, { sum, count }] of Object.entries(totals)) {
+      summaryMap[productId] = {
+        rating: count > 0 ? Math.round((sum / count) * 10) / 10 : 0,
+        reviewCount: count,
       };
     }
-    return out;
+
+    return summaryMap;
+  }
+
+  async getAllReviews(filters: { productId?: string; includeAll?: boolean } = {}): Promise<SeedReview[]> {
+    let list = await this.fetchAllStoredReviews();
+
+    if (!filters.includeAll) {
+      list = list.filter((r) => r.status === 'APPROVED');
+    }
+
+    if (filters.productId) {
+      list = list.filter((r) => r.productId === filters.productId);
+    }
+
+    return list;
+  }
+
+  async getReviewsByProduct(productId: string, includeAll = false): Promise<SeedReview[]> {
+    return this.getAllReviews({ productId, includeAll });
   }
 
   async createReview(data: any): Promise<SeedReview> {
     const productId = String(data.productId || '').trim();
     const reviewerName = String(data.reviewerName || '').trim();
-    const location = String(data.location || '').trim();
-    const animalType = String(data.animalType || '').trim();
     const comment = String(data.comment || '').trim();
-    const rating = Math.round(Number(data.rating || 0));
+    const rating = Number(data.rating);
 
-    if (!productId || reviewerName.length < 2 || comment.length < 8) {
-      throw new AppError('Product, reviewer name (min 2 chars), and review comment (min 8 chars) are required.', 400);
+    if (!productId || !reviewerName || !comment) {
+      throw new AppError('Product ID, reviewer name, and comment are required.', 400);
     }
-    if (rating < 1 || rating > 5) {
-      throw new AppError('Rating must be between 1 and 5.', 400);
+    if (!Number.isInteger(rating) || rating < 1 || rating > 5) {
+      throw new AppError('Rating must be a whole number between 1 and 5.', 400);
     }
 
     const newReview: SeedReview = {
-      id: `rev-${Date.now()}`,
+      id: typeof data.id === 'string' && data.id.trim() ? data.id.trim() : `rev-${Date.now()}`,
       productId,
       reviewerName,
-      location: location || 'Maharashtra, India',
-      animalType: animalType || 'Dairy / Livestock Farmer',
+      location: String(data.location || '').trim(),
+      animalType: String(data.animalType || '').trim(),
       rating,
       comment,
-      verified: false,
-      status: 'APPROVED',
+      verified: Boolean(data.verified),
+      status: ALLOWED_STATUSES.includes(data.status) ? data.status : 'APPROVED',
       createdAt: new Date().toISOString().split('T')[0],
     };
 
@@ -109,51 +137,60 @@ export class ReviewService {
           ]
         );
       } catch (err: any) {
-        console.warn('Review DB insert fallback:', err.message);
+        console.warn('Neon DB review insert fallback:', err.message);
       }
     }
 
-    const current = getLocalCollection<SeedReview[]>(REVIEWS_KEY, PRODUCT_REVIEWS);
-    setLocalCollection(REVIEWS_KEY, [newReview, ...current]);
-    invalidateCache('products');
+    invalidateCache(REVIEWS_CACHE_KEY);
+    const localList = getLocalCollection<SeedReview[]>(REVIEWS_KEY, PRODUCT_REVIEWS);
+    setLocalCollection(REVIEWS_KEY, [newReview, ...localList.filter((r) => r.id !== newReview.id)]);
     return newReview;
   }
 
-  async updateReviewStatus(
-    id: string,
-    updates: { status?: 'APPROVED' | 'PENDING' | 'HIDDEN'; verified?: boolean }
-  ): Promise<SeedReview> {
-    const allowed = ['APPROVED', 'PENDING', 'HIDDEN'];
-    if (updates.status && !allowed.includes(updates.status)) {
+  async updateReview(id: string, data: { status?: SeedReview['status']; verified?: boolean }): Promise<SeedReview> {
+    if (data.status !== undefined && !ALLOWED_STATUSES.includes(data.status)) {
       throw new AppError('Invalid review status.', 400);
     }
 
-    const all = await this.loadAll();
-    const target = all.find((r) => r.id === id);
-    if (!target) throw new AppError('Review not found.', 404);
-
-    const updated: SeedReview = {
-      ...target,
-      status: updates.status ?? target.status,
-      verified: typeof updates.verified === 'boolean' ? updates.verified : target.verified,
-    };
-
     if (isDatabaseConnected()) {
       try {
-        await pool.query(
-          `UPDATE product_reviews SET status = $2, verified = $3 WHERE id = $1`,
-          [id, updated.status, updated.verified]
+        const res = await pool.query(
+          `UPDATE product_reviews
+           SET status = COALESCE($2, status),
+               verified = COALESCE($3, verified)
+           WHERE id = $1
+           RETURNING *`,
+          [id, data.status ?? null, typeof data.verified === 'boolean' ? data.verified : null]
         );
+        if (res.rows && res.rows.length > 0) {
+          const updated = this.mapRowToReview(res.rows[0]);
+          invalidateCache(REVIEWS_CACHE_KEY);
+          const localList = getLocalCollection<SeedReview[]>(REVIEWS_KEY, PRODUCT_REVIEWS);
+          setLocalCollection(
+            REVIEWS_KEY,
+            localList.map((r) => (r.id === id ? updated : r))
+          );
+          return updated;
+        }
       } catch (err: any) {
-        console.warn('Review DB update fallback:', err.message);
+        console.warn('Neon DB review update fallback:', err.message);
       }
     }
 
-    setLocalCollection(
-      REVIEWS_KEY,
-      all.map((r) => (r.id === id ? updated : r))
-    );
-    invalidateCache('products');
+    invalidateCache(REVIEWS_CACHE_KEY);
+    const localList = getLocalCollection<SeedReview[]>(REVIEWS_KEY, PRODUCT_REVIEWS);
+    const idx = localList.findIndex((r) => r.id === id);
+    if (idx === -1) {
+      throw new AppError('Review not found', 404);
+    }
+
+    const updated: SeedReview = {
+      ...localList[idx],
+      ...(data.status !== undefined ? { status: data.status } : {}),
+      ...(typeof data.verified === 'boolean' ? { verified: data.verified } : {}),
+    };
+    localList[idx] = updated;
+    setLocalCollection(REVIEWS_KEY, localList);
     return updated;
   }
 
@@ -162,15 +199,16 @@ export class ReviewService {
       try {
         await pool.query('DELETE FROM product_reviews WHERE id = $1', [id]);
       } catch (err: any) {
-        console.warn('Review DB delete fallback:', err.message);
+        console.warn('Neon DB review delete fallback:', err.message);
       }
     }
-    const all = await this.loadAll();
+
+    invalidateCache(REVIEWS_CACHE_KEY);
+    const localList = getLocalCollection<SeedReview[]>(REVIEWS_KEY, PRODUCT_REVIEWS);
     setLocalCollection(
       REVIEWS_KEY,
-      all.filter((r) => r.id !== id)
+      localList.filter((r) => r.id !== id)
     );
-    invalidateCache('products');
     return true;
   }
 }

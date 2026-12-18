@@ -6,10 +6,9 @@ const router = Router();
 
 router.post('/register', customerAuthController.register);
 router.post('/login', customerAuthController.login);
-
 router.get('/me', customerAuthMiddleware, customerAuthController.me);
-router.patch('/me', customerAuthMiddleware, customerAuthController.updateMe);
+router.put('/me', customerAuthMiddleware, customerAuthController.updateProfile);
+router.patch('/me', customerAuthMiddleware, customerAuthController.updateProfile);
 router.post('/change-password', customerAuthMiddleware, customerAuthController.changePassword);
-router.get('/my-enquiries', customerAuthMiddleware, customerAuthController.myEnquiries);
 
 export default router;

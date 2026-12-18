@@ -1,16 +1,14 @@
 import { Router } from 'express';
 import reviewController from '../controllers/review.controller';
-import { authMiddleware, requireTabAccess } from '../middlewares/auth.middleware';
+import { authMiddleware, optionalAuthMiddleware, requireTabAccess } from '../middlewares/auth.middleware';
 
 const router = Router();
 
-// Public routes
-router.get('/product/:productId', reviewController.getByProduct);
-router.post('/', reviewController.create);
-
-// Admin moderation routes
-router.get('/', authMiddleware, requireTabAccess('products'), reviewController.getAllAdmin);
-router.patch('/:id', authMiddleware, requireTabAccess('products'), reviewController.updateStatus);
-router.delete('/:id', authMiddleware, requireTabAccess('products'), reviewController.remove);
+router.get('/', optionalAuthMiddleware, reviewController.getAllReviews);
+router.get('/product/:productId', optionalAuthMiddleware, reviewController.getReviewsByProduct);
+router.post('/', reviewController.createReview);
+router.patch('/:id', authMiddleware, requireTabAccess('reviews'), reviewController.updateReview);
+router.patch('/:id/status', authMiddleware, requireTabAccess('reviews'), reviewController.updateReview);
+router.delete('/:id', authMiddleware, requireTabAccess('reviews'), reviewController.deleteReview);
 
 export default router;

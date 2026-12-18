@@ -4,59 +4,62 @@ import path from 'path';
 const DATA_DIR = path.resolve(process.cwd(), '.data');
 const STORE_FILE = path.join(DATA_DIR, 'local-db.json');
 
-type StoreSchema = Record<string, any>;
+type StoreMap = Record<string, unknown>;
 
-let cache: StoreSchema | null = null;
-
-const readStore = (): StoreSchema => {
-  if (cache) return cache;
+const readStore = (): StoreMap => {
   try {
-    if (fs.existsSync(STORE_FILE)) {
-      const raw = fs.readFileSync(STORE_FILE, 'utf8');
-      const parsed = JSON.parse(raw);
-      if (parsed && typeof parsed === 'object') {
-        cache = parsed;
-        return cache!;
-      }
+    if (!fs.existsSync(STORE_FILE)) {
+      return {};
     }
+    const raw = fs.readFileSync(STORE_FILE, 'utf8').trim();
+    if (!raw) {
+      return {};
+    }
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? (parsed as StoreMap) : {};
   } catch (err: any) {
-    console.warn('Local fallback store read warning:', err?.message);
+    console.warn('Local store read warning:', err?.message || err);
+    return {};
   }
-  cache = {};
-  return cache;
 };
 
-const writeStore = (data: StoreSchema) => {
-  cache = data;
+const writeStore = (store: StoreMap): void => {
   try {
     if (!fs.existsSync(DATA_DIR)) {
       fs.mkdirSync(DATA_DIR, { recursive: true });
     }
-    fs.writeFileSync(STORE_FILE, JSON.stringify(data, null, 2), 'utf8');
+    const tmpFile = `${STORE_FILE}.tmp`;
+    fs.writeFileSync(tmpFile, JSON.stringify(store, null, 2), 'utf8');
+    fs.renameSync(tmpFile, STORE_FILE);
   } catch (err: any) {
-    console.warn('Local fallback store write warning:', err?.message);
+    console.warn('Local store write warning:', err?.message || err);
+  }
+};
+
+const cloneValue = <T>(value: T): T => {
+  try {
+    return JSON.parse(JSON.stringify(value));
+  } catch {
+    return value;
   }
 };
 
 /**
- * Reads a named collection or document from the persistent local fallback store,
- * initializing it with `seedValue` if not yet stored.
+ * Reads a persisted collection/object from .data/local-db.json, returning defaultValue if missing.
  */
-export const getLocalCollection = <T>(key: string, seedValue: T): T => {
+export const getLocalCollection = <T>(key: string, defaultValue: T): T => {
   const store = readStore();
-  if (store[key] === undefined) {
-    store[key] = JSON.parse(JSON.stringify(seedValue));
-    writeStore(store);
+  if (Object.prototype.hasOwnProperty.call(store, key) && store[key] !== undefined) {
+    return cloneValue(store[key] as T);
   }
-  return store[key] as T;
+  return cloneValue(defaultValue);
 };
 
 /**
- * Writes an updated collection or document to the persistent local fallback store.
+ * Persists a collection/object under the given key in .data/local-db.json.
  */
-export const setLocalCollection = <T>(key: string, value: T): T => {
+export const setLocalCollection = <T>(key: string, data: T): void => {
   const store = readStore();
-  store[key] = value;
+  store[key] = cloneValue(data);
   writeStore(store);
-  return value;
 };

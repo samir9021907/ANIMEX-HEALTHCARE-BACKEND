@@ -4,11 +4,12 @@ import { authMiddleware, requireTabAccess } from '../middlewares/auth.middleware
 
 const router = Router();
 
-router.use(authMiddleware, requireTabAccess('quotations'));
-
-router.get('/', quotationController.list);
-router.post('/', quotationController.save);
-router.patch('/:id/status', quotationController.updateStatus);
-router.delete('/:id', quotationController.remove);
+router.get('/', authMiddleware, requireTabAccess('quotations'), quotationController.getAllQuotations);
+router.get('/:id', authMiddleware, requireTabAccess('quotations'), quotationController.getQuotationById);
+router.post('/', authMiddleware, requireTabAccess('quotations'), quotationController.createQuotation);
+router.put('/:id', authMiddleware, requireTabAccess('quotations'), quotationController.updateQuotation);
+router.patch('/:id', authMiddleware, requireTabAccess('quotations'), quotationController.updateQuotation);
+router.patch('/:id/status', authMiddleware, requireTabAccess('quotations'), quotationController.updateQuotation);
+router.delete('/:id', authMiddleware, requireTabAccess('quotations'), quotationController.deleteQuotation);
 
 export default router;

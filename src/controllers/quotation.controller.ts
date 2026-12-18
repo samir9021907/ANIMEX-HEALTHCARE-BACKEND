@@ -4,37 +4,46 @@ import { AuthenticatedRequest } from '../middlewares/auth.middleware';
 import { successResponse } from '../utils/response.util';
 
 export class QuotationController {
-  list = async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
+  getAllQuotations = async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
     try {
-      const list = await quotationService.listQuotations();
-      return successResponse(res, list);
+      const quotations = await quotationService.getAllQuotations();
+      return successResponse(res, quotations);
     } catch (error) {
       next(error);
     }
   };
 
-  save = async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
+  getQuotationById = async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
     try {
-      const saved = await quotationService.saveQuotation(req.body);
-      return successResponse(res, saved, 'Quotation saved.', 201);
+      const quotation = await quotationService.getQuotationById(String(req.params.id));
+      return successResponse(res, quotation);
     } catch (error) {
       next(error);
     }
   };
 
-  updateStatus = async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
+  createQuotation = async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
     try {
-      const updated = await quotationService.updateStatus(String(req.params.id), req.body?.status);
-      return successResponse(res, updated, 'Quotation status updated.');
+      const quotation = await quotationService.createQuotation(req.body || {});
+      return successResponse(res, quotation, 'Quotation saved successfully.', 201);
     } catch (error) {
       next(error);
     }
   };
 
-  remove = async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
+  updateQuotation = async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
+    try {
+      const quotation = await quotationService.updateQuotation(String(req.params.id), req.body || {});
+      return successResponse(res, quotation, 'Quotation updated successfully.');
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  deleteQuotation = async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
     try {
       await quotationService.deleteQuotation(String(req.params.id));
-      return successResponse(res, null, 'Quotation deleted.');
+      return successResponse(res, null, 'Quotation deleted successfully.');
     } catch (error) {
       next(error);
     }

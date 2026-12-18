@@ -7,24 +7,36 @@ import { getLocalCollection, setLocalCollection } from '../utils/local-store.uti
 import reviewService from './review.service';
 
 const PRODUCTS_KEY = 'products';
+const PRODUCTS_SEED_V2_KEY = 'products_seed_v2';
 
 class ProductService {
   private mapRowToProduct(r: any): IProduct {
+    const parseJson = (val: any, fallback: any) => {
+      if (typeof val === 'string') {
+        try { return JSON.parse(val); } catch { return fallback; }
+      }
+      return val ?? fallback;
+    };
+
     return {
       id: r.id,
       title: r.title,
       slug: r.slug,
       sku: r.sku,
       category: r.category,
+      subCategory: r.sub_category || '',
       summary: r.summary,
       description: r.description,
       targetAnimals: r.target_animals || [],
       isFeatured: r.is_featured,
       isBestSeller: r.is_bestseller,
       image: r.image,
+      images: parseJson(r.images, []),
+      videoUrl: r.video_url || '',
       variants: r.variants || [],
+      variantMrps: parseJson(r.variant_mrps, {}),
       benefits: r.benefits || [],
-      ingredients: typeof r.ingredients === 'string' ? JSON.parse(r.ingredients) : (r.ingredients || []),
+      ingredients: parseJson(r.ingredients, []),
       dosage: r.dosage,
       diseases: r.diseases || [],
       mrp: r.mrp || '',
@@ -33,14 +45,66 @@ class ProductService {
     };
   }
 
+  private mergeLocalSeedV2(list: IProduct[]): IProduct[] {
+    const seededV2 = getLocalCollection<boolean>(PRODUCTS_SEED_V2_KEY, false);
+    const seedById = new Map(PRODUCTS.map((sp: any) => [sp.id, sp]));
+    const existingIds = new Set(list.map((p) => p.id));
+    let changed = false;
+
+    const updatedList = list.map((p) => {
+      const seed: any = seedById.get(p.id);
+      if (!seed) return p;
+      const missingAngles = !Array.isArray(p.images) || p.images.length === 0;
+      const missingSub = !p.subCategory;
+      if (!seededV2 || missingAngles || missingSub) {
+        changed = true;
+        return {
+          ...p,
+          category: p.category || seed.category,
+          subCategory: p.subCategory || seed.subCategory || '',
+          image: !seededV2 ? seed.image : p.image,
+          images: missingAngles ? (seed.images || [seed.image]) : p.images,
+          variantMrps: p.variantMrps && Object.keys(p.variantMrps).length > 0 ? p.variantMrps : (seed.variantMrps || {}),
+          videoUrl: p.videoUrl || seed.videoUrl || '',
+        };
+      }
+      return p;
+    });
+
+    for (const sp of PRODUCTS as any[]) {
+      if (!existingIds.has(sp.id)) {
+        updatedList.push(sp);
+        changed = true;
+      }
+    }
+
+    if (changed || !seededV2) {
+      setLocalCollection(PRODUCTS_KEY, updatedList);
+      setLocalCollection(PRODUCTS_SEED_V2_KEY, true);
+    }
+    return updatedList;
+  }
+
   private async enrichWithRatings(list: IProduct[]): Promise<IProduct[]> {
     const ratingMap = await reviewService.getRatingSummaryMap();
-    const seedById = new Map(PRODUCTS.map((sp) => [sp.id, sp]));
+    const seedById = new Map(PRODUCTS.map((sp: any) => [sp.id, sp]));
     return list.map((p) => {
       const stats = ratingMap[p.id];
-      const seed = seedById.get(p.id);
+      const seed: any = seedById.get(p.id);
+      const images =
+        Array.isArray(p.images) && p.images.length > 0
+          ? p.images
+          : (seed?.images && seed.images.length > 0 ? seed.images : [p.image].filter(Boolean));
+
       return {
         ...p,
+        subCategory: p.subCategory || seed?.subCategory || '',
+        images,
+        variantMrps:
+          p.variantMrps && Object.keys(p.variantMrps).length > 0
+            ? p.variantMrps
+            : (seed?.variantMrps || {}),
+        videoUrl: p.videoUrl || seed?.videoUrl || '',
         mrp: p.mrp || seed?.mrp || '',
         storageInfo: p.storageInfo || seed?.storageInfo || '',
         rating: stats ? stats.rating : 0,
@@ -53,6 +117,7 @@ class ProductService {
     search?: string;
     animal?: string;
     category?: string;
+    subCategory?: string;
     disease?: string;
     isFeatured?: string;
     isBestSeller?: string;
@@ -75,7 +140,8 @@ class ProductService {
       }
     }
 
-    const localList = getLocalCollection<IProduct[]>(PRODUCTS_KEY, PRODUCTS as any);
+    const rawLocalList = getLocalCollection<IProduct[]>(PRODUCTS_KEY, PRODUCTS as any);
+    const localList = this.mergeLocalSeedV2(rawLocalList);
     return this.applyFilters(await this.enrichWithRatings(localList), filters);
   }
 
@@ -104,6 +170,11 @@ class ProductService {
         const cat = CATEGORIES.find((c) => c.slug === catSlug || c.name.toLowerCase() === catSlug);
         return cat ? p.category === cat.name : p.category.toLowerCase() === catSlug;
       });
+    }
+
+    if (filters.subCategory) {
+      const subLower = String(filters.subCategory).toLowerCase();
+      result = result.filter((p) => (p.subCategory || '').toLowerCase() === subLower);
     }
 
     if (filters.disease) {
@@ -156,19 +227,26 @@ class ProductService {
       .replace(/^-|-$/g, '');
     const slug = rawSlug || id;
 
+    const mainImage = data.image || '/images/calcimex-gold.jpg';
+    const images = Array.isArray(data.images) && data.images.length > 0 ? data.images : [mainImage];
+
     const newProduct: IProduct = {
       id,
       slug,
       title: String(data.title).trim(),
       sku: data.sku || `SKU-${Date.now()}`,
       category: data.category || 'General',
+      subCategory: data.subCategory || '',
       summary: data.summary || '',
       description: data.description || '',
       targetAnimals: data.targetAnimals || ['COW', 'BUFFALO'],
       isFeatured: !!data.isFeatured,
       isBestSeller: !!data.isBestSeller,
-      image: data.image || '/images/calcimex-gold.jpg',
+      image: mainImage,
+      images,
+      videoUrl: data.videoUrl || '',
       variants: data.variants || ['1 Litre', '5 Litre'],
+      variantMrps: data.variantMrps && typeof data.variantMrps === 'object' ? data.variantMrps : {},
       benefits: data.benefits || [],
       ingredients: data.ingredients || [],
       dosage: data.dosage || '',
@@ -181,21 +259,25 @@ class ProductService {
     if (isDatabaseConnected()) {
       try {
         await pool.query(
-          `INSERT INTO products (id, title, slug, sku, category, summary, description, target_animals, is_featured, is_bestseller, image, variants, benefits, ingredients, dosage, diseases, mrp, storage_info)
-           VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18)`,
+          `INSERT INTO products (id, title, slug, sku, category, sub_category, summary, description, target_animals, is_featured, is_bestseller, image, images, video_url, variants, variant_mrps, benefits, ingredients, dosage, diseases, mrp, storage_info)
+           VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22)`,
           [
             newProduct.id,
             newProduct.title,
             newProduct.slug,
             newProduct.sku,
             newProduct.category,
+            newProduct.subCategory || '',
             newProduct.summary,
             newProduct.description,
             newProduct.targetAnimals,
             newProduct.isFeatured,
             newProduct.isBestSeller,
             newProduct.image,
+            JSON.stringify(newProduct.images || []),
+            newProduct.videoUrl || '',
             newProduct.variants,
+            JSON.stringify(newProduct.variantMrps || {}),
             newProduct.benefits,
             JSON.stringify(newProduct.ingredients),
             newProduct.dosage,
@@ -236,7 +318,11 @@ class ProductService {
                dosage = COALESCE($15, dosage),
                diseases = COALESCE($16::text[], diseases),
                mrp = COALESCE($17, mrp),
-               storage_info = COALESCE($18, storage_info)
+               storage_info = COALESCE($18, storage_info),
+               sub_category = COALESCE($19, sub_category),
+               images = COALESCE($20::jsonb, images),
+               variant_mrps = COALESCE($21::jsonb, variant_mrps),
+               video_url = COALESCE($22, video_url)
            WHERE id = $1
            RETURNING *`,
           [
@@ -258,6 +344,10 @@ class ProductService {
             Array.isArray(data.diseases) ? data.diseases : null,
             data.mrp ?? null,
             data.storageInfo ?? null,
+            data.subCategory ?? null,
+            Array.isArray(data.images) ? JSON.stringify(data.images) : null,
+            data.variantMrps && typeof data.variantMrps === 'object' ? JSON.stringify(data.variantMrps) : null,
+            data.videoUrl ?? null,
           ]
         );
 
