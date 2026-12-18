@@ -93,6 +93,15 @@ export const initNeonDatabase = async (): Promise<void> => {
       );
     `);
 
+    // 5b. Company Settings & About Us Content Table
+    await client.query(`
+      CREATE TABLE IF NOT EXISTS company_settings (
+        id VARCHAR(50) PRIMARY KEY,
+        settings JSONB NOT NULL,
+        updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+      );
+    `);
+
     // 6. Diseases / Veterinary Solutions Table
     await client.query(`
       CREATE TABLE IF NOT EXISTS diseases (

@@ -10,6 +10,78 @@ import { getLocalCollection, setLocalCollection } from '../utils/local-store.uti
 const DISEASES_KEY = 'diseases';
 const BLOGS_KEY = 'blogs';
 const COMPANY_KEY = 'company_settings';
+const CERTIFICATES_KEY = 'certificates';
+
+const DEFAULT_ABOUT_CONTENT = {
+  aboutHeroBadge: 'ROC Pune Registered • ISO 9001:2015 & GMP Formulations',
+  aboutHeroDescription:
+    'Headquartered in Kopargaon, Maharashtra, ANIMEX Animal Health Care Private Limited develops high bio-availability veterinary nutritional supplements, chelated mineral mixtures, hepato-protective liver tonics, and herbal uterine restoratives engineered for Indian dairy farms, poultry integrators, goat breeders, and veterinary practitioners.',
+  aboutHighlights: [
+    { label: 'Incorporation Year', value: '26 May 2026', sub: 'ROC Pune Registered' },
+    { label: 'Quality Compliance', value: 'ISO & GMP', sub: 'ISO 9001:2015 Formulations' },
+    { label: 'Product Portfolio', value: 'Core Veterinary SKUs', sub: 'Dairy, Goat, Poultry & Herbal' },
+    { label: 'Central Dispatch Hub', value: 'Kopargaon', sub: 'Ahilyanagar, Maharashtra' },
+  ],
+  aboutStoryBadge: 'Our Purpose & Story',
+  aboutStoryHeading: 'Empowering Dairy Farmers With Reliable, Research-Backed Animal Nutrition',
+  aboutStoryPara1:
+    "India's livestock economy depends on healthy dairy animals, resilient goats and sheep, and productive poultry flocks. Post-calving milk fever, mineral deficiencies, liver toxin stress, and seasonal anorexia directly impact rural farm profitability.",
+  aboutStoryPara2:
+    'Incorporated in Maharashtra under the Ministry of Corporate Affairs (ROC Pune), ANIMEX Animal Health Care Private Limited bridges the gap between clinical veterinary science and practical farm-gate affordability—delivering potent oral calcium gels, liquid vitamin tonics, rumenotorics, and organic chelated mineral mixtures across India.',
+  aboutStoryPill1: 'Veterinarian Recommended Formulas',
+  aboutStoryPill2: 'Fast Regional & Pan-India Dispatch',
+  aboutVision:
+    "To become one of India's most trusted veterinary nutrition and herbal animal healthcare companies—recognized by veterinarians, medical stores, and livestock producers for consistent batch quality, transparent pricing, and measurable milk and growth outcomes.",
+  aboutMissionPoints: [
+    'Formulate high bio-availability calcium, mineral, and herbal supplements that prevent metabolic losses at the farm level.',
+    'Build a reliable network of ethical district stockists and agro-vet retail partners with timely supply and technical guidance.',
+  ],
+  aboutQualityBadge: 'Pharmaceutical Standards',
+  aboutQualityTitle: 'Quality, Bio-Availability & Clinical Safety',
+  aboutQualitySubtitle:
+    'Every ANIMEX formulation follows strict veterinary nutrition standards from ingredient screening to sealed dispatch.',
+  aboutQualityPillars: [
+    {
+      title: 'GMP-Grade Packaging',
+      desc: 'Hygienic bottling and sealed packaging lines designed to preserve potency and shelf stability.',
+    },
+    {
+      title: 'Chelated Nutrition',
+      desc: 'Amino-acid chelated trace minerals engineered for superior rumen and intestinal absorption.',
+    },
+    {
+      title: 'Residue-Free Actives',
+      desc: 'Standardized herbal galactagogues and hepatoprotectives safe for lactating dairy animals.',
+    },
+    {
+      title: 'Batch Traceability',
+      desc: 'Clear SKU codes, composition tables, and veterinary dosage guidelines on every pack.',
+    },
+  ],
+  aboutQualitySteps: [
+    {
+      step: '01',
+      title: 'Raw Material & Potency Assay',
+      desc: 'Bio-available Calcium, organic chelated trace minerals (Cu, Zn, Mn, Co), probiotics, and standardized herbal extracts (Shatavari, Ashwagandha, Jivanti) are screened before blending.',
+    },
+    {
+      step: '02',
+      title: 'Hygienic Batch Formulation & Chelation',
+      desc: 'Controlled liquid stabilization, high-density oral gel emulsification, and trace mineral micro-blending ensure uniform active concentration in every pack size.',
+    },
+    {
+      step: '03',
+      title: 'Sealed Stability & Field Verification',
+      desc: 'Tamper-evident HDPE bottles, single-dose tubes, and moisture-barrier buckets carry batch SKU traceability, clinical dosage tables, and veterinarian-backed field performance.',
+    },
+  ],
+  aboutGalleryBadge: 'Infrastructure & Operations',
+  aboutGalleryTitle: 'Office, Quality & Field Gallery',
+  aboutGallerySubtitle: 'Representative facility & operations showcase',
+  aboutCtaTitle: 'Partner With ANIMEX for Territory Distribution or Dairy Herd Supply',
+  aboutCtaSubtitle:
+    'Get official wholesale rate cards, promotional leaflets, and priority dispatch directly from our Kopargaon depot.',
+};
 
 class InfoService {
   private mapRowToBlog(r: any): SeedBlog {
@@ -371,22 +443,114 @@ class InfoService {
   }
 
   async getCertificates() {
+    const cached = getCached<any[]>('certificates');
+    if (cached && cached.length > 0) {
+      return cached;
+    }
     if (isDatabaseConnected()) {
       try {
-        const res = await pool.query('SELECT * FROM certificates');
+        const res = await pool.query('SELECT * FROM certificates ORDER BY id ASC');
         if (res.rows && res.rows.length > 0) {
-          return res.rows.map((r: any) => ({
+          const list = res.rows.map((r: any) => ({
             id: r.id,
             title: r.title,
             issuedBy: r.issued_by,
             imageUrl: r.image_url,
           }));
+          setCached('certificates', list);
+          return list;
         }
       } catch (err: any) {
-        console.warn('⚡ Using memory store for certificates:', err.message);
+        console.warn('⚡ Using persistent local store for certificates:', err.message);
       }
     }
-    return CERTIFICATES;
+    return getLocalCollection(CERTIFICATES_KEY, CERTIFICATES);
+  }
+
+  async createCertificate(data: { title: string; issuedBy: string; imageUrl?: string }) {
+    const title = String(data.title || '').trim();
+    const issuedBy = String(data.issuedBy || '').trim();
+    if (!title || !issuedBy) {
+      throw new AppError('Certificate title and issuing authority are required.', 400);
+    }
+    const id = `cert-${Date.now()}`;
+    const item = {
+      id,
+      title,
+      issuedBy,
+      imageUrl:
+        String(data.imageUrl || '').trim() ||
+        'https://images.unsplash.com/photo-1589829545856-d10d557cf95f?auto=format&fit=crop&w=600&q=80',
+    };
+
+    if (isDatabaseConnected()) {
+      try {
+        await pool.query(
+          `INSERT INTO certificates (id, title, issued_by, image_url) VALUES ($1, $2, $3, $4)`,
+          [item.id, item.title, item.issuedBy, item.imageUrl]
+        );
+      } catch (err: any) {
+        console.warn('Neon DB certificate insert fallback:', err.message);
+      }
+    }
+
+    invalidateCache('certificates');
+    const localList = getLocalCollection<any[]>(CERTIFICATES_KEY, CERTIFICATES);
+    setLocalCollection(CERTIFICATES_KEY, [...localList, item]);
+    return item;
+  }
+
+  async updateCertificate(id: string, data: { title?: string; issuedBy?: string; imageUrl?: string }) {
+    const currentList = await this.getCertificates();
+    const existing = currentList.find((c: any) => c.id === id);
+    if (!existing) {
+      throw new AppError('Certificate not found', 404);
+    }
+    const updated = {
+      ...existing,
+      title: data.title !== undefined ? String(data.title).trim() : existing.title,
+      issuedBy: data.issuedBy !== undefined ? String(data.issuedBy).trim() : existing.issuedBy,
+      imageUrl: data.imageUrl !== undefined ? String(data.imageUrl).trim() : existing.imageUrl,
+    };
+
+    if (isDatabaseConnected()) {
+      try {
+        await pool.query(
+          `UPDATE certificates SET title = $1, issued_by = $2, image_url = $3 WHERE id = $4`,
+          [updated.title, updated.issuedBy, updated.imageUrl, id]
+        );
+      } catch (err: any) {
+        console.warn('Neon DB certificate update fallback:', err.message);
+      }
+    }
+
+    invalidateCache('certificates');
+    const localList = getLocalCollection<any[]>(CERTIFICATES_KEY, CERTIFICATES);
+    const idx = localList.findIndex((c: any) => c.id === id);
+    if (idx !== -1) {
+      localList[idx] = updated;
+      setLocalCollection(CERTIFICATES_KEY, localList);
+    } else {
+      setLocalCollection(CERTIFICATES_KEY, [...localList, updated]);
+    }
+    return updated;
+  }
+
+  async deleteCertificate(id: string): Promise<boolean> {
+    if (isDatabaseConnected()) {
+      try {
+        await pool.query('DELETE FROM certificates WHERE id = $1', [id]);
+      } catch (err: any) {
+        console.warn('Neon DB certificate delete fallback:', err.message);
+      }
+    }
+    invalidateCache('certificates');
+    const localList = getLocalCollection<any[]>(CERTIFICATES_KEY, CERTIFICATES);
+    setLocalCollection(
+      CERTIFICATES_KEY,
+      localList.filter((c: any) => c.id !== id)
+    );
+    return true;
   }
 
   getTestimonials() {
@@ -397,9 +561,20 @@ class InfoService {
     return FAQS;
   }
 
+  private async ensureCompanySettingsTable() {
+    await pool.query(`
+      CREATE TABLE IF NOT EXISTS company_settings (
+        id VARCHAR(50) PRIMARY KEY,
+        settings JSONB NOT NULL,
+        updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+      );
+    `);
+  }
+
   private normalizeCompanyDetails(raw: Record<string, any>) {
     return {
       ...COMPANY_DETAILS,
+      ...DEFAULT_ABOUT_CONTENT,
       ...raw,
       socialLinks: {
         ...COMPANY_DETAILS.socialLinks,
@@ -413,15 +588,39 @@ class InfoService {
         Array.isArray(raw.aboutGallery) && raw.aboutGallery.length > 0
           ? raw.aboutGallery
           : COMPANY_DETAILS.aboutGallery,
+      directors:
+        Array.isArray(raw.directors) && raw.directors.length > 0 ? raw.directors : COMPANY_DETAILS.directors,
+      aboutHighlights:
+        Array.isArray(raw.aboutHighlights) && raw.aboutHighlights.length > 0
+          ? raw.aboutHighlights
+          : DEFAULT_ABOUT_CONTENT.aboutHighlights,
+      aboutMissionPoints:
+        Array.isArray(raw.aboutMissionPoints) && raw.aboutMissionPoints.length > 0
+          ? raw.aboutMissionPoints
+          : DEFAULT_ABOUT_CONTENT.aboutMissionPoints,
+      aboutQualityPillars:
+        Array.isArray(raw.aboutQualityPillars) && raw.aboutQualityPillars.length > 0
+          ? raw.aboutQualityPillars
+          : DEFAULT_ABOUT_CONTENT.aboutQualityPillars,
+      aboutQualitySteps:
+        Array.isArray(raw.aboutQualitySteps) && raw.aboutQualitySteps.length > 0
+          ? raw.aboutQualitySteps
+          : DEFAULT_ABOUT_CONTENT.aboutQualitySteps,
     };
   }
 
   async getCompanyDetails() {
+    const cached = getCached<any>('company_details');
+    if (cached) return cached;
+
     if (isDatabaseConnected()) {
       try {
+        await this.ensureCompanySettingsTable();
         const res = await pool.query(`SELECT settings FROM company_settings WHERE id = 'main' LIMIT 1`);
         if (res.rows && res.rows[0]?.settings) {
-          return this.normalizeCompanyDetails(res.rows[0].settings);
+          const normalized = this.normalizeCompanyDetails(res.rows[0].settings);
+          setCached('company_details', normalized);
+          return normalized;
         }
       } catch (err: any) {
         console.warn('Company settings DB read fallback:', err.message);
@@ -433,6 +632,8 @@ class InfoService {
 
   async updateCompanyDetails(updates: Record<string, any>) {
     const current = await this.getCompanyDetails();
+    const str = (val: unknown, fallback: string) => (val !== undefined ? String(val).trim() : fallback);
+
     const incomingVideos = Array.isArray(updates.companyVideos)
       ? updates.companyVideos
           .filter((item: any) => item && typeof item === 'object' && String(item.url || '').trim())
@@ -445,6 +646,7 @@ class InfoService {
             poster: String(item.poster || '').trim(),
           }))
       : current.companyVideos;
+
     const incomingGallery = Array.isArray(updates.aboutGallery)
       ? updates.aboutGallery
           .filter((item: any) => item && typeof item === 'object' && String(item.image || '').trim())
@@ -457,50 +659,109 @@ class InfoService {
           }))
       : current.aboutGallery;
 
+    const incomingDirectors = Array.isArray(updates.directors)
+      ? updates.directors
+          .filter((d: any) => d && typeof d === 'object' && String(d.name || '').trim())
+          .map((d: any) => ({
+            name: String(d.name || '').trim(),
+            din: String(d.din || '').trim(),
+            designation: String(d.designation || 'Director').trim(),
+            dateOfAppointment: String(d.dateOfAppointment || '').trim(),
+          }))
+      : current.directors;
+
+    const incomingHighlights = Array.isArray(updates.aboutHighlights)
+      ? updates.aboutHighlights
+          .filter((h: any) => h && typeof h === 'object' && (String(h.label || '').trim() || String(h.value || '').trim()))
+          .map((h: any) => ({
+            label: String(h.label || '').trim(),
+            value: String(h.value || '').trim(),
+            sub: String(h.sub || '').trim(),
+          }))
+      : current.aboutHighlights;
+
+    const incomingMissionPoints = Array.isArray(updates.aboutMissionPoints)
+      ? updates.aboutMissionPoints.map((m: any) => String(m || '').trim()).filter(Boolean)
+      : current.aboutMissionPoints;
+
+    const incomingPillars = Array.isArray(updates.aboutQualityPillars)
+      ? updates.aboutQualityPillars
+          .filter((p: any) => p && typeof p === 'object' && String(p.title || '').trim())
+          .map((p: any) => ({
+            title: String(p.title || '').trim(),
+            desc: String(p.desc || '').trim(),
+          }))
+      : current.aboutQualityPillars;
+
+    const incomingSteps = Array.isArray(updates.aboutQualitySteps)
+      ? updates.aboutQualitySteps
+          .filter((s: any) => s && typeof s === 'object' && String(s.title || '').trim())
+          .map((s: any, idx: number) => ({
+            step: String(s.step || String(idx + 1).padStart(2, '0')).trim(),
+            title: String(s.title || '').trim(),
+            desc: String(s.desc || '').trim(),
+          }))
+      : current.aboutQualitySteps;
+
     const merged = {
       ...current,
-      tollFree: updates.tollFree !== undefined ? String(updates.tollFree).trim() : current.tollFree,
-      phone: updates.phone !== undefined ? String(updates.phone).trim() : current.phone,
-      email: updates.email !== undefined ? String(updates.email).trim() : current.email,
+      name: str(updates.name, current.name),
+      cin: str(updates.cin, current.cin),
+      incorporationDate: str(updates.incorporationDate, current.incorporationDate),
+      roc: str(updates.roc, current.roc),
+      classOfCompany: str(updates.classOfCompany, current.classOfCompany),
+      activity: str(updates.activity, current.activity),
+      authorisedCapital: str(updates.authorisedCapital, current.authorisedCapital),
+      paidUpCapital: str(updates.paidUpCapital, current.paidUpCapital),
+      tagline: str(updates.tagline, current.tagline),
+      tollFree: str(updates.tollFree, current.tollFree),
+      phone: str(updates.phone, current.phone),
+      email: str(updates.email, current.email),
       gstin: updates.gstin !== undefined ? String(updates.gstin).trim().toUpperCase() : current.gstin,
-      signatoryName: updates.signatoryName !== undefined ? String(updates.signatoryName).trim() : current.signatoryName,
-      signatoryDesignation:
-        updates.signatoryDesignation !== undefined
-          ? String(updates.signatoryDesignation).trim()
-          : current.signatoryDesignation,
-      address: updates.address !== undefined ? String(updates.address).trim() : current.address,
-      announcement: updates.announcement !== undefined ? String(updates.announcement).trim() : current.announcement,
-      companyVideoUrl:
-        updates.companyVideoUrl !== undefined ? String(updates.companyVideoUrl).trim() : current.companyVideoUrl,
-      companyVideoTitle:
-        updates.companyVideoTitle !== undefined ? String(updates.companyVideoTitle).trim() : current.companyVideoTitle,
+      signatoryName: str(updates.signatoryName, current.signatoryName),
+      signatoryDesignation: str(updates.signatoryDesignation, current.signatoryDesignation),
+      address: str(updates.address, current.address),
+      announcement: str(updates.announcement, current.announcement),
+      companyVideoUrl: str(updates.companyVideoUrl, current.companyVideoUrl),
+      companyVideoTitle: str(updates.companyVideoTitle, current.companyVideoTitle),
       companyVideos: incomingVideos,
       socialLinks:
         updates.socialLinks && typeof updates.socialLinks === 'object'
           ? {
-              googleMapsUrl:
-                updates.socialLinks.googleMapsUrl !== undefined
-                  ? String(updates.socialLinks.googleMapsUrl).trim()
-                  : current.socialLinks?.googleMapsUrl || '',
-              instagram:
-                updates.socialLinks.instagram !== undefined
-                  ? String(updates.socialLinks.instagram).trim()
-                  : current.socialLinks?.instagram || '',
-              facebook:
-                updates.socialLinks.facebook !== undefined
-                  ? String(updates.socialLinks.facebook).trim()
-                  : current.socialLinks?.facebook || '',
-              youtube:
-                updates.socialLinks.youtube !== undefined
-                  ? String(updates.socialLinks.youtube).trim()
-                  : current.socialLinks?.youtube || '',
+              googleMapsUrl: str(updates.socialLinks.googleMapsUrl, current.socialLinks?.googleMapsUrl || ''),
+              instagram: str(updates.socialLinks.instagram, current.socialLinks?.instagram || ''),
+              facebook: str(updates.socialLinks.facebook, current.socialLinks?.facebook || ''),
+              youtube: str(updates.socialLinks.youtube, current.socialLinks?.youtube || ''),
             }
           : current.socialLinks,
       aboutGallery: incomingGallery,
+      directors: incomingDirectors,
+      aboutHeroBadge: str(updates.aboutHeroBadge, current.aboutHeroBadge),
+      aboutHeroDescription: str(updates.aboutHeroDescription, current.aboutHeroDescription),
+      aboutHighlights: incomingHighlights,
+      aboutStoryBadge: str(updates.aboutStoryBadge, current.aboutStoryBadge),
+      aboutStoryHeading: str(updates.aboutStoryHeading, current.aboutStoryHeading),
+      aboutStoryPara1: str(updates.aboutStoryPara1, current.aboutStoryPara1),
+      aboutStoryPara2: str(updates.aboutStoryPara2, current.aboutStoryPara2),
+      aboutStoryPill1: str(updates.aboutStoryPill1, current.aboutStoryPill1),
+      aboutStoryPill2: str(updates.aboutStoryPill2, current.aboutStoryPill2),
+      aboutVision: str(updates.aboutVision, current.aboutVision),
+      aboutMissionPoints: incomingMissionPoints,
+      aboutQualityBadge: str(updates.aboutQualityBadge, current.aboutQualityBadge),
+      aboutQualityTitle: str(updates.aboutQualityTitle, current.aboutQualityTitle),
+      aboutQualitySubtitle: str(updates.aboutQualitySubtitle, current.aboutQualitySubtitle),
+      aboutQualityPillars: incomingPillars,
+      aboutQualitySteps: incomingSteps,
+      aboutGalleryBadge: str(updates.aboutGalleryBadge, current.aboutGalleryBadge),
+      aboutGalleryTitle: str(updates.aboutGalleryTitle, current.aboutGalleryTitle),
+      aboutGallerySubtitle: str(updates.aboutGallerySubtitle, current.aboutGallerySubtitle),
+      aboutCtaTitle: str(updates.aboutCtaTitle, current.aboutCtaTitle),
+      aboutCtaSubtitle: str(updates.aboutCtaSubtitle, current.aboutCtaSubtitle),
     };
 
     if (isDatabaseConnected()) {
       try {
+        await this.ensureCompanySettingsTable();
         await pool.query(
           `INSERT INTO company_settings (id, settings, updated_at)
            VALUES ('main', $1, CURRENT_TIMESTAMP)
@@ -512,6 +773,8 @@ class InfoService {
       }
     }
 
+    invalidateCache('company_details');
+    setCached('company_details', merged);
     setLocalCollection(COMPANY_KEY, merged);
     return merged;
   }

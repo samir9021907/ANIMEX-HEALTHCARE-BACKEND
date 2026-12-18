@@ -12,6 +12,33 @@ export class InfoController {
     }
   };
 
+  createCertificate = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const data = await infoService.createCertificate(req.body || {});
+      return successResponse(res, data, 'Certificate added.', 201);
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  updateCertificate = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const data = await infoService.updateCertificate(String(req.params.id), req.body || {});
+      return successResponse(res, data, 'Certificate updated.');
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  deleteCertificate = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      await infoService.deleteCertificate(String(req.params.id));
+      return successResponse(res, null, 'Certificate deleted.');
+    } catch (error) {
+      next(error);
+    }
+  };
+
   getTestimonials = async (req: Request, res: Response, next: NextFunction) => {
     try {
       const data = infoService.getTestimonials();
