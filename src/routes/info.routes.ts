@@ -8,7 +8,7 @@ router.get('/certificates', infoController.getCertificates);
 router.get('/testimonials', infoController.getTestimonials);
 router.get('/faqs', infoController.getFaqs);
 router.get('/company-details', infoController.getCompanyDetails);
-router.put('/company-details', authMiddleware, requireTabAccess('settings'), infoController.updateCompanyDetails);
+router.put('/company-details', authMiddleware, requireTabAccess(['settings', 'about']), infoController.updateCompanyDetails);
 router.get('/admin/stats', authMiddleware, infoController.getAdminStats);
 
 export default router;

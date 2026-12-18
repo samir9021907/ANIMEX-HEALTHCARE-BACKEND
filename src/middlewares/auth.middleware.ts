@@ -81,15 +81,16 @@ export const requireOwner = (req: AuthenticatedRequest, res: Response, next: Nex
 /**
  * Ensures the authenticated user has access to the requested portal module tab.
  */
-export const requireTabAccess = (tab: string) => {
+export const requireTabAccess = (tab: string | string[]) => {
+  const allowedKeys = Array.isArray(tab) ? tab : [tab];
   return (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
     if (!req.user) {
       return errorResponse(res, 'Authentication required.', 401);
     }
     const tabs = req.user.allowedTabs || [];
-    if (req.user.isOwner || tabs.includes('ALL') || tabs.includes(tab)) {
+    if (req.user.isOwner || tabs.includes('ALL') || allowedKeys.some(k => tabs.includes(k))) {
       return next();
     }
-    return errorResponse(res, `Access denied: your account does not have '${tab}' permission.`, 403);
+    return errorResponse(res, `Access denied: your account does not have '${allowedKeys.join(' or ')}' permission.`, 403);
   };
 };
