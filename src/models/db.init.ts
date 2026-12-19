@@ -335,24 +335,17 @@ export const initNeonDatabase = async (): Promise<void> => {
       console.log(`✅ Seeded ${DEALERS.length} dealers to Neon PostgreSQL!`);
     }
 
-    // Check blogs seeding (sync any new veterinary knowledge articles cleanly)
+    // Check blogs seeding (sync any new veterinary knowledge articles & refreshed cow cover cleanly)
     const blogCountRes = await client.query('SELECT COUNT(*) FROM blogs');
-    if (parseInt(blogCountRes.rows[0].count, 10) < BLOGS.length) {
+    const oldCowCoverRes = await client.query("SELECT COUNT(*) FROM blogs WHERE id = 'blog-4' AND cover_image = '/images/animals/cow.png'");
+    if (parseInt(blogCountRes.rows[0].count, 10) < BLOGS.length || parseInt(oldCowCoverRes.rows[0].count, 10) > 0) {
       for (const blog of BLOGS) {
         await client.query(`
           INSERT INTO blogs (id, title, slug, excerpt, content, cover_image, category, date)
           VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
-          ON CONFLICT (id) DO NOTHING;
-        `, [
-          blog.id,
-          blog.title,
-          blog.slug,
-          blog.excerpt,
-          blog.content,
-          blog.coverImage,
-          blog.category,
-          blog.date
-        ]);
+          ON CONFLICT (id) DO UPDATE SET
+            cover_image = CASE WHEN blogs.id = 'blog-4' AND blogs.cover_image = '/images/animals/cow.png' THEN EXCLUDED.cover_image ELSE blogs.cover_image END;
+        `, [blog.id, blog.title, blog.slug, blog.excerpt, blog.content, blog.coverImage, blog.category, blog.date]);
       }
       console.log(`✅ Seeded ${BLOGS.length} blogs to Neon PostgreSQL!`);
     }

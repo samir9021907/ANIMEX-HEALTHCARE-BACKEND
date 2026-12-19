@@ -2020,7 +2020,7 @@ export const BLOGS: SeedBlog[] = [
     slug: 'mastitis-prevention-udder-health',
     excerpt: 'Subclinical mastitis accounts for over 60% of milk production losses in dairy farms. Learn essential hygienic practices, teat dipping, and herbal udder care.',
     content: 'Mastitis is an inflammatory condition of the mammary gland caused by bacterial pathogens like Staphylococcus aureus and E. coli. Prevention requires clean milking routines, teat disinfection, and feeding vitamins A, E, Selenium & Chromium to boost udder tissue immunity. Early detection with California Mastitis Test (CMT) saves treatment costs.',
-    coverImage: '/images/animals/cow.png',
+    coverImage: '/images/animals/cow-dairy-herd.jpg',
     category: 'Udder Health & Immunity',
     date: '2026-08-07'
   },
