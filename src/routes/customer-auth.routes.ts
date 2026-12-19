@@ -1,9 +1,10 @@
 import { Router } from 'express';
 import customerAuthController from '../controllers/customer-auth.controller';
-import { customerAuthMiddleware } from '../middlewares/auth.middleware';
+import { authMiddleware, customerAuthMiddleware, requireTabAccess } from '../middlewares/auth.middleware';
 
 const router = Router();
 
+router.get('/users', authMiddleware, requireTabAccess(['subscribers', 'overview', 'enquiries']), customerAuthController.listCustomers);
 router.post('/register', customerAuthController.register);
 router.post('/login', customerAuthController.login);
 router.get('/me', customerAuthMiddleware, customerAuthController.me);

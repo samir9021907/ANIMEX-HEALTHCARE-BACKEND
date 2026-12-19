@@ -180,6 +180,11 @@ class CustomerAuthService {
     return { token: issueCustomerToken(safeUser), user: safeUser };
   }
 
+  async listCustomers(): Promise<SafeCustomerUser[]> {
+    const users = await this.getAllCustomers();
+    return users.map(sanitizeCustomer);
+  }
+
   async getProfile(userId: string): Promise<SafeCustomerUser> {
     const users = await this.getAllCustomers();
     const found = users.find((u) => u.id === userId);

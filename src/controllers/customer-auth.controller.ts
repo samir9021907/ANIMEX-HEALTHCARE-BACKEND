@@ -31,6 +31,15 @@ export class CustomerAuthController {
     }
   };
 
+  listCustomers = async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
+    try {
+      const users = await customerAuthService.listCustomers();
+      return successResponse(res, users);
+    } catch (error) {
+      next(error);
+    }
+  };
+
   me = async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
     try {
       const user = await customerAuthService.getProfile(req.user!.id);
