@@ -2030,7 +2030,7 @@ export const BLOGS: SeedBlog[] = [
     slug: 'managing-summer-heat-stress-cattle',
     excerpt: 'High ambient temperature and humidity reduce feed intake and drop milk fat SNF. Discover electrolyte balance, yeast culture, and shade management.',
     content: 'Thermal heat stress impairs dry matter intake (DMI) and rumination activity in HF cows and Murrah buffaloes. Supplementing electrolyte salts, bio-buffers, bypass fat, and chelated trace minerals ensures steady milk yield even during 40°C+ summer months.',
-    coverImage: '/images/animals/buffalo.png',
+    coverImage: '/images/animals/buffalo-pasture.jpg',
     category: 'Heat Stress & Summer Care',
     date: '2026-08-09'
   },
