@@ -352,7 +352,9 @@ export const PRODUCTS: SeedProduct[] = [
     "images": [
       "/images/calcimex-gold.jpg",
       "/images/angles/calcimex-gold-side.jpg",
+      "/images/angles/calcimex-gold-angle34.jpg",
       "/images/angles/calcimex-gold-top.jpg",
+      "/images/angles/calcimex-gold-back.jpg",
       "/images/posters/calcimex-gold.jpg"
     ],
     "videoUrl": "/videos/animex-company-showcase.mp4",
@@ -435,7 +437,9 @@ export const PRODUCTS: SeedProduct[] = [
     "images": [
       "/images/calcimex-gel.jpg",
       "/images/angles/calcimex-gel-side.jpg",
+      "/images/angles/calcimex-gel-angle34.jpg",
       "/images/angles/calcimex-gel-top.jpg",
+      "/images/angles/calcimex-gel-back.jpg",
       "/images/posters/calcimex-gel.jpg"
     ],
     "videoUrl": "/videos/cattle-farm-herd.mp4",
@@ -520,7 +524,9 @@ export const PRODUCTS: SeedProduct[] = [
     "images": [
       "/images/rumen-mex.jpg",
       "/images/angles/rumen-mex-side.jpg",
+      "/images/angles/rumen-mex-angle34.jpg",
       "/images/angles/rumen-mex-top.jpg",
+      "/images/angles/rumen-mex-back.jpg",
       "/images/posters/rumen-mex.jpg"
     ],
     "videoUrl": "/videos/liquid-formulation-assay.mp4",
@@ -588,7 +594,9 @@ export const PRODUCTS: SeedProduct[] = [
     "images": [
       "/images/animex-liv.jpg",
       "/images/angles/animex-liv-side.jpg",
+      "/images/angles/animex-liv-angle34.jpg",
       "/images/angles/animex-liv-top.jpg",
+      "/images/angles/animex-liv-back.jpg",
       "/images/posters/animex-liv.jpg"
     ],
     "videoUrl": "/videos/quality-control-lab.mp4",
@@ -654,7 +662,9 @@ export const PRODUCTS: SeedProduct[] = [
     "images": [
       "/images/utrimex.jpg",
       "/images/angles/utrimex-side.jpg",
+      "/images/angles/utrimex-angle34.jpg",
       "/images/angles/utrimex-top.jpg",
+      "/images/angles/utrimex-back.jpg",
       "/images/posters/utrimex.jpg"
     ],
     "videoUrl": "/videos/dairy-cow-nutrition.mp4",
@@ -718,7 +728,9 @@ export const PRODUCTS: SeedProduct[] = [
     "images": [
       "/images/milkymex-ds.jpg",
       "/images/angles/milkymex-ds-side.jpg",
+      "/images/angles/milkymex-ds-angle34.jpg",
       "/images/angles/milkymex-ds-top.jpg",
+      "/images/angles/milkymex-ds-back.jpg",
       "/images/posters/milkymex-ds.jpg"
     ],
     "videoUrl": "/videos/goat-sheep-health.mp4",
@@ -786,7 +798,9 @@ export const PRODUCTS: SeedProduct[] = [
     "images": [
       "/images/animex-cal-bolus.jpg",
       "/images/angles/calcimex-bolus-side.jpg",
-      "/images/angles/calcimex-bolus-top.jpg"
+      "/images/angles/calcimex-bolus-angle34.jpg",
+      "/images/angles/calcimex-bolus-top.jpg",
+      "/images/angles/calcimex-bolus-back.jpg"
     ],
     "videoUrl": "/videos/animex-company-showcase.mp4",
     "variants": [
@@ -849,7 +863,9 @@ export const PRODUCTS: SeedProduct[] = [
     "images": [
       "/images/animex-udder-care.jpg",
       "/images/angles/udder-care-e-plus-side.jpg",
-      "/images/angles/udder-care-e-plus-top.jpg"
+      "/images/angles/udder-care-e-plus-angle34.jpg",
+      "/images/angles/udder-care-e-plus-top.jpg",
+      "/images/angles/udder-care-e-plus-back.jpg"
     ],
     "videoUrl": "/videos/dairy-cow-nutrition.mp4",
     "variants": [
@@ -912,7 +928,9 @@ export const PRODUCTS: SeedProduct[] = [
     "images": [
       "/images/animex-fertimex.jpg",
       "/images/angles/fertimex-heat-side.jpg",
-      "/images/angles/fertimex-heat-top.jpg"
+      "/images/angles/fertimex-heat-angle34.jpg",
+      "/images/angles/fertimex-heat-top.jpg",
+      "/images/angles/fertimex-heat-back.jpg"
     ],
     "videoUrl": "/videos/dairy-cow-nutrition.mp4",
     "variants": [
@@ -975,7 +993,9 @@ export const PRODUCTS: SeedProduct[] = [
     "images": [
       "/images/animex-probio-rumen.jpg",
       "/images/angles/probio-rumen-bolus-side.jpg",
-      "/images/angles/probio-rumen-bolus-top.jpg"
+      "/images/angles/probio-rumen-bolus-angle34.jpg",
+      "/images/angles/probio-rumen-bolus-top.jpg",
+      "/images/angles/probio-rumen-bolus-back.jpg"
     ],
     "videoUrl": "/videos/liquid-formulation-assay.mp4",
     "variants": [
@@ -1039,7 +1059,9 @@ export const PRODUCTS: SeedProduct[] = [
     "images": [
       "/images/animex-worm-nil.jpg",
       "/images/angles/animex-worm-nil-side.jpg",
-      "/images/angles/animex-worm-nil-top.jpg"
+      "/images/angles/animex-worm-nil-angle34.jpg",
+      "/images/angles/animex-worm-nil-top.jpg",
+      "/images/angles/animex-worm-nil-back.jpg"
     ],
     "videoUrl": "/videos/quality-control-lab.mp4",
     "variants": [
@@ -1103,7 +1125,9 @@ export const PRODUCTS: SeedProduct[] = [
     "images": [
       "/images/animex-flukemex.jpg",
       "/images/angles/flukemex-plus-side.jpg",
-      "/images/angles/flukemex-plus-top.jpg"
+      "/images/angles/flukemex-plus-angle34.jpg",
+      "/images/angles/flukemex-plus-top.jpg",
+      "/images/angles/flukemex-plus-back.jpg"
     ],
     "videoUrl": "/videos/quality-control-lab.mp4",
     "variants": [
@@ -1165,7 +1189,9 @@ export const PRODUCTS: SeedProduct[] = [
     "images": [
       "/images/animex-ecto-guard.jpg",
       "/images/angles/ecto-guard-spray-side.jpg",
-      "/images/angles/ecto-guard-spray-top.jpg"
+      "/images/angles/ecto-guard-spray-angle34.jpg",
+      "/images/angles/ecto-guard-spray-top.jpg",
+      "/images/angles/ecto-guard-spray-back.jpg"
     ],
     "videoUrl": "/videos/goat-sheep-health.mp4",
     "variants": [
@@ -1223,7 +1249,9 @@ export const PRODUCTS: SeedProduct[] = [
     "images": [
       "/images/animex-heal-spray.jpg",
       "/images/angles/animex-heal-spray-side.jpg",
-      "/images/angles/animex-heal-spray-top.jpg"
+      "/images/angles/animex-heal-spray-angle34.jpg",
+      "/images/angles/animex-heal-spray-top.jpg",
+      "/images/angles/animex-heal-spray-back.jpg"
     ],
     "videoUrl": "/videos/goat-sheep-health.mp4",
     "variants": [
@@ -1281,7 +1309,9 @@ export const PRODUCTS: SeedProduct[] = [
     "images": [
       "/images/animex-coolmex.jpg",
       "/images/angles/coolmex-c-powder-side.jpg",
-      "/images/angles/coolmex-c-powder-top.jpg"
+      "/images/angles/coolmex-c-powder-angle34.jpg",
+      "/images/angles/coolmex-c-powder-top.jpg",
+      "/images/angles/coolmex-c-powder-back.jpg"
     ],
     "videoUrl": "/videos/dairy-cow-nutrition.mp4",
     "variants": [
@@ -1340,7 +1370,9 @@ export const PRODUCTS: SeedProduct[] = [
     "images": [
       "/images/animex-energex.jpg",
       "/images/angles/energex-pg-side.jpg",
-      "/images/angles/energex-pg-top.jpg"
+      "/images/angles/energex-pg-angle34.jpg",
+      "/images/angles/energex-pg-top.jpg",
+      "/images/angles/energex-pg-back.jpg"
     ],
     "videoUrl": "/videos/cattle-farm-herd.mp4",
     "variants": [
@@ -1398,7 +1430,9 @@ export const PRODUCTS: SeedProduct[] = [
     "images": [
       "/images/animex-calf-grow.jpg",
       "/images/angles/calf-grow-pro-side.jpg",
-      "/images/angles/calf-grow-pro-top.jpg"
+      "/images/angles/calf-grow-pro-angle34.jpg",
+      "/images/angles/calf-grow-pro-top.jpg",
+      "/images/angles/calf-grow-pro-back.jpg"
     ],
     "videoUrl": "/videos/dairy-cow-nutrition.mp4",
     "variants": [
@@ -1458,7 +1492,9 @@ export const PRODUCTS: SeedProduct[] = [
     "images": [
       "/images/animex-goat-fat.jpg",
       "/images/angles/goat-fat-gold-side.jpg",
-      "/images/angles/goat-fat-gold-top.jpg"
+      "/images/angles/goat-fat-gold-angle34.jpg",
+      "/images/angles/goat-fat-gold-top.jpg",
+      "/images/angles/goat-fat-gold-back.jpg"
     ],
     "videoUrl": "/videos/goat-sheep-health.mp4",
     "variants": [
@@ -1517,7 +1553,9 @@ export const PRODUCTS: SeedProduct[] = [
     "images": [
       "/images/animex-poultry-broil.jpg",
       "/images/angles/poultry-broil-vita-side.jpg",
-      "/images/angles/poultry-broil-vita-top.jpg"
+      "/images/angles/poultry-broil-vita-angle34.jpg",
+      "/images/angles/poultry-broil-vita-top.jpg",
+      "/images/angles/poultry-broil-vita-back.jpg"
     ],
     "videoUrl": "/videos/quality-control-lab.mp4",
     "variants": [
@@ -1575,7 +1613,9 @@ export const PRODUCTS: SeedProduct[] = [
     "images": [
       "/images/animex-egg-max.jpg",
       "/images/angles/egg-max-layer-mineral-side.jpg",
-      "/images/angles/egg-max-layer-mineral-top.jpg"
+      "/images/angles/egg-max-layer-mineral-angle34.jpg",
+      "/images/angles/egg-max-layer-mineral-top.jpg",
+      "/images/angles/egg-max-layer-mineral-back.jpg"
     ],
     "videoUrl": "/videos/quality-control-lab.mp4",
     "variants": [
@@ -1638,7 +1678,9 @@ export const PRODUCTS: SeedProduct[] = [
     "images": [
       "/images/animex-immuno-herb.jpg",
       "/images/angles/immuno-herb-side.jpg",
-      "/images/angles/immuno-herb-top.jpg"
+      "/images/angles/immuno-herb-angle34.jpg",
+      "/images/angles/immuno-herb-top.jpg",
+      "/images/angles/immuno-herb-back.jpg"
     ],
     "videoUrl": "/videos/liquid-formulation-assay.mp4",
     "variants": [
@@ -1699,7 +1741,9 @@ export const PRODUCTS: SeedProduct[] = [
     "images": [
       "/images/animex-hoof-biotin.jpg",
       "/images/angles/hoof-coat-biotin-side.jpg",
-      "/images/angles/hoof-coat-biotin-top.jpg"
+      "/images/angles/hoof-coat-biotin-angle34.jpg",
+      "/images/angles/hoof-coat-biotin-top.jpg",
+      "/images/angles/hoof-coat-biotin-back.jpg"
     ],
     "videoUrl": "/videos/dairy-cow-nutrition.mp4",
     "variants": [

@@ -262,7 +262,7 @@ export const initNeonDatabase = async (): Promise<void> => {
     const prodCountRes = await client.query('SELECT COUNT(*) FROM products');
     const prodCount = parseInt(prodCountRes.rows[0].count, 10);
     const missingAnglesRes = await client.query(
-      "SELECT COUNT(*) FROM products WHERE COALESCE(sub_category, '') = '' OR images IS NULL OR jsonb_array_length(images) = 0"
+      "SELECT COUNT(*) FROM products WHERE COALESCE(sub_category, '') = '' OR images IS NULL OR jsonb_array_length(images) < 5"
     );
     const needsCatalogV2Sync = prodCount < PRODUCTS.length || parseInt(missingAnglesRes.rows[0].count, 10) > 0;
 
@@ -275,7 +275,7 @@ export const initNeonDatabase = async (): Promise<void> => {
           ON CONFLICT (id) DO UPDATE SET
             sub_category = COALESCE(NULLIF(products.sub_category, ''), EXCLUDED.sub_category),
             image = CASE WHEN COALESCE(products.sub_category, '') = '' THEN EXCLUDED.image ELSE products.image END,
-            images = CASE WHEN products.images IS NULL OR jsonb_array_length(products.images) = 0 THEN EXCLUDED.images ELSE products.images END,
+            images = CASE WHEN products.images IS NULL OR jsonb_array_length(products.images) < 5 THEN EXCLUDED.images ELSE products.images END,
             variant_mrps = CASE WHEN products.variant_mrps IS NULL OR products.variant_mrps = '{}'::jsonb THEN EXCLUDED.variant_mrps ELSE products.variant_mrps END,
             video_url = COALESCE(NULLIF(products.video_url, ''), EXCLUDED.video_url);
         `, [

@@ -7,7 +7,7 @@ import { getLocalCollection, setLocalCollection } from '../utils/local-store.uti
 import reviewService from './review.service';
 
 const PRODUCTS_KEY = 'products';
-const PRODUCTS_SEED_V2_KEY = 'products_seed_v2';
+const PRODUCTS_SEED_V2_KEY = 'products_seed_v3';
 
 class ProductService {
   private mapRowToProduct(r: any): IProduct {
@@ -54,7 +54,7 @@ class ProductService {
     const updatedList = list.map((p) => {
       const seed: any = seedById.get(p.id);
       if (!seed) return p;
-      const missingAngles = !Array.isArray(p.images) || p.images.length === 0;
+      const missingAngles = !Array.isArray(p.images) || p.images.length < 5;
       const missingSub = !p.subCategory;
       if (!seededV2 || missingAngles || missingSub) {
         changed = true;
