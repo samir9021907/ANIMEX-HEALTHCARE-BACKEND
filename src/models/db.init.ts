@@ -258,16 +258,16 @@ export const initNeonDatabase = async (): Promise<void> => {
       );
     `);
 
-    // Check if products need seeding or Amazon-catalog V2 angle/subcategory backfill
+    // Check if products need seeding, multi-angle sync, or veterinary monograph enrichment
     const prodCountRes = await client.query('SELECT COUNT(*) FROM products');
     const prodCount = parseInt(prodCountRes.rows[0].count, 10);
     const missingAnglesRes = await client.query(
-      "SELECT COUNT(*) FROM products WHERE COALESCE(sub_category, '') = '' OR images IS NULL OR jsonb_array_length(images) < 5"
+      "SELECT COUNT(*) FROM products WHERE COALESCE(sub_category, '') = '' OR images IS NULL OR jsonb_array_length(images) < 5 OR COALESCE(array_length(benefits, 1), 0) < 6 OR mrp ILIKE '%MRP%'"
     );
     const needsCatalogV2Sync = prodCount < PRODUCTS.length || parseInt(missingAnglesRes.rows[0].count, 10) > 0;
 
     if (prodCount === 0 || needsCatalogV2Sync) {
-      console.log('🌾 Syncing veterinary catalog & multi-angle studio images into Neon DB products table...');
+      console.log('🌾 Syncing veterinary catalog, monograph details & studio images into Neon DB products table...');
       for (const prod of PRODUCTS) {
         await client.query(`
           INSERT INTO products (id, title, slug, sku, category, sub_category, summary, description, target_animals, is_featured, is_bestseller, image, images, video_url, variants, variant_mrps, benefits, ingredients, dosage, diseases, mrp, storage_info)
@@ -277,7 +277,13 @@ export const initNeonDatabase = async (): Promise<void> => {
             image = CASE WHEN COALESCE(products.sub_category, '') = '' THEN EXCLUDED.image ELSE products.image END,
             images = CASE WHEN products.images IS NULL OR jsonb_array_length(products.images) < 5 THEN EXCLUDED.images ELSE products.images END,
             variant_mrps = CASE WHEN products.variant_mrps IS NULL OR products.variant_mrps = '{}'::jsonb THEN EXCLUDED.variant_mrps ELSE products.variant_mrps END,
-            video_url = COALESCE(NULLIF(products.video_url, ''), EXCLUDED.video_url);
+            video_url = COALESCE(NULLIF(products.video_url, ''), EXCLUDED.video_url),
+            description = CASE WHEN COALESCE(array_length(products.benefits, 1), 0) < 6 THEN EXCLUDED.description ELSE products.description END,
+            benefits = CASE WHEN COALESCE(array_length(products.benefits, 1), 0) < 6 THEN EXCLUDED.benefits ELSE products.benefits END,
+            ingredients = CASE WHEN COALESCE(array_length(products.benefits, 1), 0) < 6 THEN EXCLUDED.ingredients ELSE products.ingredients END,
+            dosage = CASE WHEN COALESCE(array_length(products.benefits, 1), 0) < 6 THEN EXCLUDED.dosage ELSE products.dosage END,
+            diseases = CASE WHEN COALESCE(array_length(products.diseases, 1), 0) = 0 OR COALESCE(array_length(products.benefits, 1), 0) < 6 THEN EXCLUDED.diseases ELSE products.diseases END,
+            mrp = CASE WHEN products.mrp ILIKE '%MRP%' OR COALESCE(products.mrp, '') = '' THEN EXCLUDED.mrp ELSE products.mrp END;
         `, [
           prod.id,
           prod.title,
@@ -364,9 +370,9 @@ export const initNeonDatabase = async (): Promise<void> => {
       console.log(`✅ Seeded ${CERTIFICATES.length} certificates to Neon PostgreSQL!`);
     }
 
-    // Check diseases seeding
+    // Check diseases seeding (sync any new veterinary solution diseases cleanly)
     const disCountRes = await client.query('SELECT COUNT(*) FROM diseases');
-    if (parseInt(disCountRes.rows[0].count, 10) === 0) {
+    if (parseInt(disCountRes.rows[0].count, 10) < DISEASES.length) {
       for (const dis of DISEASES) {
         await client.query(`
           INSERT INTO diseases (id, name, slug, summary, symptoms, category, target_animals)

@@ -7,7 +7,7 @@ import { getLocalCollection, setLocalCollection } from '../utils/local-store.uti
 import reviewService from './review.service';
 
 const PRODUCTS_KEY = 'products';
-const PRODUCTS_SEED_V2_KEY = 'products_seed_v3';
+const PRODUCTS_SEED_V2_KEY = 'products_seed_v4';
 
 class ProductService {
   private mapRowToProduct(r: any): IProduct {
@@ -56,12 +56,19 @@ class ProductService {
       if (!seed) return p;
       const missingAngles = !Array.isArray(p.images) || p.images.length < 5;
       const missingSub = !p.subCategory;
-      if (!seededV2 || missingAngles || missingSub) {
+      const needsMonograph = !Array.isArray(p.benefits) || p.benefits.length < 6 || String(p.mrp || '').includes('MRP');
+      if (!seededV2 || missingAngles || missingSub || needsMonograph) {
         changed = true;
         return {
           ...p,
           category: p.category || seed.category,
           subCategory: p.subCategory || seed.subCategory || '',
+          description: needsMonograph ? (seed.description || p.description) : p.description,
+          benefits: needsMonograph ? (seed.benefits || p.benefits) : p.benefits,
+          ingredients: needsMonograph ? (seed.ingredients || p.ingredients) : p.ingredients,
+          dosage: needsMonograph ? (seed.dosage || p.dosage) : p.dosage,
+          diseases: !Array.isArray(p.diseases) || p.diseases.length === 0 || needsMonograph ? (seed.diseases || p.diseases) : p.diseases,
+          mrp: String(p.mrp || '').includes('MRP') ? (seed.mrp || p.mrp) : p.mrp,
           image: !seededV2 ? seed.image : p.image,
           images: missingAngles ? (seed.images || [seed.image]) : p.images,
           variantMrps: p.variantMrps && Object.keys(p.variantMrps).length > 0 ? p.variantMrps : (seed.variantMrps || {}),

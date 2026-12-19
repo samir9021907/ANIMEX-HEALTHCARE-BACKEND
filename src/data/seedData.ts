@@ -326,6 +326,42 @@ export const DISEASES: SeedDisease[] = [
     symptoms: 'Joint stiffness, difficulty standing, licking soil or walls, rickets.',
     category: 'Nutritional Deficiency',
     targetAnimals: ['COW', 'BUFFALO', 'GOAT', 'SHEEP', 'HORSE', 'PET']
+  },
+  {
+    id: 'dis-5',
+    name: 'Low Milk Yield, Fat/SNF Drop & Nutritional Weakness',
+    slug: 'nutritional-deficiency-milk-drop',
+    summary: 'Declining daily milk volume, low milk fat & SNF percentage, and negative energy balance during peak lactation.',
+    symptoms: 'Drop in daily milk output, thin body condition, poor calf growth, lethargy, summer dehydration.',
+    category: 'Lactation & Productivity',
+    targetAnimals: ['COW', 'BUFFALO', 'GOAT', 'SHEEP', 'POULTRY']
+  },
+  {
+    id: 'dis-6',
+    name: 'Mastitis, Udder Swelling & High Somatic Cell Count',
+    slug: 'mastitis-udder-inflammation',
+    summary: 'Sub-clinical or clinical udder inflammation, weak teat keratin canal, and flaky milk quality.',
+    symptoms: 'Hard or swollen quarter, watery or clotted milk, elevated SCC, teat skin cracking.',
+    category: 'Udder & Milk Quality',
+    targetAnimals: ['COW', 'BUFFALO', 'GOAT']
+  },
+  {
+    id: 'dis-7',
+    name: 'Retained Placenta (ROP), Metritis & Repeat Breeding',
+    slug: 'uterine-infection-repeat-breeding',
+    summary: 'Delayed post-calving placental expulsion, uterine discharge, silent heat, and failed AI conceptions.',
+    symptoms: 'Retained placenta after 12 hours, foul uterine lochia, anoestrus / silent estrus, repeat breeding.',
+    category: 'Reproductive & Uterine Care',
+    targetAnimals: ['COW', 'BUFFALO']
+  },
+  {
+    id: 'dis-8',
+    name: 'Ticks, Mites, Internal Worms & FMD Wounds',
+    slug: 'ticks-mites-fmd-wounds',
+    summary: 'External ectoparasites, gastrointestinal worm burden, anemia, bottle jaw, and open hoof/skin lesions.',
+    symptoms: 'Heavy tick infestation, scratching, weight loss, loose dung, maggot or FMD foot/mouth ulcers.',
+    category: 'Parasite & Wound Care',
+    targetAnimals: ['COW', 'BUFFALO', 'GOAT', 'SHEEP', 'HORSE', 'PET']
   }
 ];
 
@@ -371,14 +407,12 @@ export const PRODUCTS: SeedProduct[] = [
       "10 Litre Can": "₹1,450"
     },
     "benefits": [
-      "Optimizes milk production in dairy cattle & buffaloes",
-      "Supports healthy lactation cycle & maintains peak yield",
-      "Improves calcium & phosphorus utilization",
-      "Strengthens bones, teeth & joints",
-      "Helps reduce mineral deficiency symptoms & pica",
-      "Enhances immunity and overall vitality",
-      "Promotes faster recovery after calving",
-      "Improves feed conversion efficiency and productivity"
+      "Prevents post-calving hypocalcemia (milk fever) and downer cow syndrome in high-yielding dairy cows & buffaloes",
+      "Maximizes peak milk yield while maintaining natural Fat % and SNF across the entire lactation cycle",
+      "Balanced 2:1 Calcium-Phosphorus ratio with Vit. D3 & B12 ensures rapid intestinal mineral absorption",
+      "Shatavari (Asparagus racemosus) & Jivanti herbal galactagogues stimulate natural milk let-down cleanly",
+      "Strengthens bones, joints, hooves and prevents pica / brittle skeletal fatigue during pregnancy",
+      "Zero days milk & meat withdrawal period — 100% safe for continuous daily dairy herd feeding"
     ],
     "ingredients": [
       {
@@ -410,12 +444,12 @@ export const PRODUCTS: SeedProduct[] = [
         "quantity": "5,000 mg"
       }
     ],
-    "dosage": "Cow & Buffalo: 50 to 100 ml daily | Sheep & Goat: 10 to 20 ml daily | Calves: 40 ml daily | Poultry per 100 birds: 50-100 ml daily.",
+    "dosage": "Cow, Buffalo & Horse: 100 ml daily orally | Calves & Foals: 40 ml daily | Sheep & Goat: 15–20 ml daily | Poultry (per 100 birds): 50–100 ml in drinking water.",
     "diseases": [
       "milk-fever-hypocalcemia",
       "nutritional-deficiency-milk-drop"
     ],
-    "mrp": "₹195 – ₹1,450 (Pack-wise MRP)",
+    "mrp": "₹195 – ₹1,450 (Pack-wise Price)",
     "storageInfo": "Store in a cool, dry place away from direct sunlight. Shake well before use. Shelf Life: 24 Months."
   },
   {
@@ -450,11 +484,12 @@ export const PRODUCTS: SeedProduct[] = [
       "300 ml Single Dose Tube": "₹280"
     },
     "benefits": [
-      "Prevents Milk Fever & acute Post-Calving Hypocalcemia",
-      "Fulfills instant plasma calcium demand immediately after parturition",
-      "Provides balanced energy & stamina (Propylene Glycol + Bypass Fat)",
-      "Improves liver metabolism & boosts post-calving immunity",
-      "Rapidly elevates milk let-down and overall lactation output"
+      "Provides instant ionized calcium surge to prevent parturient paresis (milk fever) immediately around calving",
+      "Triple-source slow & fast release calcium keeps blood serum calcium stable for 24+ hours post-parturition",
+      "Co-formulated with Magnesium, Potassium & Propylene Glycol to avert ketosis and calving stress collapse",
+      "Stimulates rapid post-calving uterine involution and clean expulsion of fetal membranes",
+      "Shatavari, Jivanti & herbal bio-enhancers accelerate recovery to peak milk production smoothly",
+      "Ready-to-drench ergonomic 300 ml single-dose bottle with zero mixing hassle at calving time"
     ],
     "ingredients": [
       {
@@ -494,7 +529,7 @@ export const PRODUCTS: SeedProduct[] = [
         "quantity": "20 gm / Herbal Extract"
       }
     ],
-    "dosage": "To Prevent Milk Fever: Administer 1 tube 6-12 hours prior to calving & 1 tube within 6-12 hours after calving. For High Milk Yield: 1 tube daily for 5-10 days.",
+    "dosage": "Dairy Cow & Buffalo: 1 full bottle (300 ml) orally 6–12 hours prior to calving, 1 bottle immediately post-calving, and repeat after 12 hours if required.",
     "diseases": [
       "milk-fever-hypocalcemia",
       "nutritional-deficiency-milk-drop"
@@ -510,7 +545,7 @@ export const PRODUCTS: SeedProduct[] = [
     "category": "Rumen & Gut Health",
     "subCategory": "Digestive & Rumenotoric Liquid",
     "summary": "Herbal Rumenotoric with Bio-Active Minerals, Lactobacillus & Carminative Extracts — Improves Appetite, Digestion & Reduces Bloating.",
-    "description": "RUMEN MEX is an advanced microbial and herbal digestive restorative engineered with Lactobacillus probiotics, rumen stimulants, and bio-available minerals. Relieves ruminal tympany (bloating), restores microflora post-antibiotic therapy, activates appetite, and improves total milk yield.",
+    "description": "RUMEN MEX is an advanced bio-active rumenotoric tonic formulated with live rumen buffers, probiotics (Lactobacillus & Yeast), chelated trace minerals, and herbal carminatives (Nux Vomica, Ginger, Black Salt). It swiftly restores normal rumen pH, microbial fermentation, and cud chewing in off-feed livestock.",
     "targetAnimals": [
       "COW",
       "BUFFALO",
@@ -539,36 +574,41 @@ export const PRODUCTS: SeedProduct[] = [
       "1 Litre Bottle": "₹590"
     },
     "benefits": [
-      "Activates rumen motility, relieves bloating, tympany & indigestion",
-      "Restores beneficial Lactobacillus & digestive microflora naturally",
-      "Rapidly boosts appetite and feed intake during seasonal stress",
-      "Enhances nutrient assimilation for higher milk production & fat",
-      "100% safe herbal formula with zero side effects"
+      "Swiftly restores rumen motility, peristalsis, and healthy cud chewing in anorexic & off-feed cattle",
+      "Relieves frothy bloat, recurrent tympany, and toxic acidotic indigestion without harsh laxatives",
+      "Live Saccharomyces cerevisiae & Lactobacillus rapidly rebuild beneficial rumen gut flora after antibiotics",
+      "Boosts cellulose fiber digestion and volatile fatty acid synthesis for improved milk Fat %",
+      "Chelated Cobalt, Copper & Zinc support microbial protein metabolism and appetite recovery",
+      "Zero milk withdrawal — safe for pregnant and peak-lactation dairy animals"
     ],
     "ingredients": [
       {
-        "name": "Ginger & Gentian Root Extracts",
-        "quantity": "4,500 mg"
+        "name": "Bio-Active Trace Minerals (Co, Cu, Fe, Zn)",
+        "quantity": "Chelated Formula"
       },
       {
-        "name": "Nux Vomica & Cobalt Chloride",
-        "quantity": "1,200 mg"
+        "name": "Lactobacillus & Live Yeast Cultures",
+        "quantity": "15 Billion CFU"
       },
       {
-        "name": "Live Lactobacillus Probiotics",
-        "quantity": "10 Billion CFU"
+        "name": "Ginger, Ajwain & Kalmegh Extracts",
+        "quantity": "8,500 mg"
       },
       {
-        "name": "Digestive Carminative Herbs",
-        "quantity": "3,000 mg"
+        "name": "Black Salt (Sanchal) & Sodium Bicarbonate",
+        "quantity": "Rumen Buffer Base"
+      },
+      {
+        "name": "Nux Vomica & Choline Bitartrate",
+        "quantity": "Digestive Activators"
       }
     ],
-    "dosage": "Large Animals (Cow, Buffalo, Horse): 300 ml daily for 3-5 days | Small Animals (Goat, Sheep, Calves): 150 ml daily for 4-6 days.",
+    "dosage": "Large Animals (Cow, Buffalo, Horse): 50–100 ml twice daily for 3–5 days | Calves, Sheep & Goat: 20–30 ml twice daily until appetite normalizes.",
     "diseases": [
       "poor-digestion-bloating",
       "liver-dysfunction-toxin"
     ],
-    "mrp": "₹210 – ₹590 (Pack-wise MRP)",
+    "mrp": "₹210 – ₹590 (Pack-wise Price)",
     "storageInfo": "Store in a cool, dry place protected from heat and sunlight. Shelf Life: 24 Months."
   },
   {
@@ -579,7 +619,7 @@ export const PRODUCTS: SeedProduct[] = [
     "category": "Liver Tonics",
     "subCategory": "Herbal Liver Tonic",
     "summary": "Herbal Based Natural & Safe Powerful Liver Tonic for Better Liver Health & Overall Productivity (Choline | Liver Extract | Herbs Extracts).",
-    "description": "ANIMEX LIV is a high-potency hepato-protective herbal tonic formulated with Choline Chloride, Liver Extract, and active herbal bio-flavonoids. Protects liver cells against feed toxins, improves digestion, boosts appetite, and increases daily milk output.",
+    "description": "ANIMEX LIV combines clinical hepatoprotective botanicals (Silymarin, Phyllanthus niruri / Bhumi Amla, Kalmegh, Kutki) with Choline Chloride, Vitamin B-Complex, and bio-active Yeast. It detoxifies aflatoxins, regenerates damaged hepatocytes, and sharpens nutrient utilization in dairy cattle, goats, and poultry.",
     "targetAnimals": [
       "COW",
       "BUFFALO",
@@ -611,36 +651,41 @@ export const PRODUCTS: SeedProduct[] = [
       "5 Litre Can": "₹1,050"
     },
     "benefits": [
-      "Detoxifies liver from mycotoxins, chemical & medicinal residues",
-      "Regenerates hepatic cells and prevents fatty liver syndrome",
-      "Significantly improves sluggish appetite and feed conversion rate",
-      "Boosts daily milk quantity and fat richness in dairy herds",
-      "Enhances immunity and survival rate across poultry and livestock"
+      "Protects and regenerates hepatic cells damaged by feed aflatoxins, fatty liver, and flukes",
+      "Neutralizes chemical & medicinal liver load during and after heavy antibiotic or dewormer therapy",
+      "Improves bile flow, appetite, feed efficiency, and daily Feed Conversion Ratio (FCR)",
+      "Prevents ketosis and early-lactation liver stress in high-yielding dairy cows and buffaloes",
+      "Enhances skin coat shine, egg production in poultry, and steady weight gain in calves & goats",
+      "100% herbal-nutritional formulation with zero milk or meat withdrawal period"
     ],
     "ingredients": [
       {
-        "name": "Choline Chloride",
-        "quantity": "2,500 mg"
+        "name": "Bhumi Amla (Phyllanthus niruri) & Kalmegh",
+        "quantity": "8,500 mg"
       },
       {
-        "name": "Liver Extract",
-        "quantity": "1,500 mg"
+        "name": "Silymarin & Kutki Root Extract",
+        "quantity": "4,200 mg"
       },
       {
-        "name": "Herbal Bio-Extracts (Kalmegh, Bhumi Amla)",
+        "name": "Choline Chloride & Betaine",
         "quantity": "3,000 mg"
       },
       {
-        "name": "Vitamin B-Complex Fortified",
-        "quantity": "500 mg"
+        "name": "Vitamin B1, B2, B6 & B12 Complex",
+        "quantity": "Fortified Hepato Blend"
+      },
+      {
+        "name": "Bio-Active Yeast Extract Base",
+        "quantity": "Enriched Liquid q.s."
       }
     ],
-    "dosage": "Cattle & Buffalo: 50-100 ml daily | Sheep & Goat: 15-20 ml daily | Poultry: 10-20 ml per 100 birds in drinking water.",
+    "dosage": "Cattle & Buffalo: 50 ml twice daily | Calves, Sheep & Goat: 15–20 ml twice daily | Dogs & Cats: 5–10 ml daily | Poultry (per 100 birds): 20–30 ml in drinking water for 5–7 days.",
     "diseases": [
       "liver-dysfunction-toxin",
       "poor-digestion-bloating"
     ],
-    "mrp": "₹145 – ₹1,050 (Pack-wise MRP)",
+    "mrp": "₹145 – ₹1,050 (Pack-wise Price)",
     "storageInfo": "Store in a cool, dark place. Keep bottle tightly closed. Shelf Life: 24 Months."
   },
   {
@@ -651,7 +696,7 @@ export const PRODUCTS: SeedProduct[] = [
     "category": "Uterine & Fertility Boosters",
     "subCategory": "Uterine Cleanser & Restorative",
     "summary": "Comprehensive Post-Calving Herbal Uterine Cleanser & Reproductive Tonic for Cows & Buffaloes.",
-    "description": "UTRIMEX is a highly potent herbal uterine cleanser and tonic formulated to clean the uterus post-calving, remove placenta/pus/debris, prevent uterine bacterial infections, contract uterine walls, and bring cows & buffaloes into timely heat cycles for higher milk productivity.",
+    "description": "UTRIMEX is a non-hormonal uterine cleanser, ecbolic, and reproductive tonic powered by Ashoka, Harmal, Hirabol, Kalonji, Shatavari, and Uterine Bio-Minerals. Engineered to ensure safe manual-free expulsion of retained placenta (ROP) and rapid post-calving uterine involution.",
     "targetAnimals": [
       "COW",
       "BUFFALO"
@@ -675,32 +720,38 @@ export const PRODUCTS: SeedProduct[] = [
       "500 ml. Bottle": "₹220"
     },
     "benefits": [
-      "Supports natural cleansing and expulsion of lochial discharge post-calving",
-      "Helps maintain uterine hygiene and protects against postpartum infections",
-      "Aids timely expulsion of retained placenta (ROP) comfortably",
-      "Promotes uterine involution for timely estrus cycles & higher conception rates",
-      "100% herbal non-hormonal formula — safe for lactating dairy animals"
+      "Facilitates gentle, complete expulsion of Retained Placenta (ROP) within hours of calving",
+      "Flushes post-calving lochia, blood clots, and infectious uterine debris cleanly without oxytocin risks",
+      "Prevents acute metritis, pyometra, and chronic uterine infections causing delayed breeding",
+      "Tones uterine musculature rapidly so dairy cows return to timely first post-partum estrus",
+      "Improves first-service AI conception rates and reduces costly inter-calving intervals",
+      "100% herbal non-hormonal ecbolic — safe during lactation with zero milk drop"
     ],
     "ingredients": [
       {
-        "name": "Aloes Extract",
-        "quantity": "1,500 mg"
+        "name": "Uterine Herbs (Ashoka, Harmal, Kalonji)",
+        "quantity": "Standardized Extracts"
       },
       {
-        "name": "Gloriosa Superba Extract",
-        "quantity": "500 mg"
+        "name": "Hirabol, Aloe Vera & Methi Extracts",
+        "quantity": "4,500 mg"
       },
       {
-        "name": "Vasaka Extract",
-        "quantity": "1,000 mg"
+        "name": "Organic Uterine Tonic Minerals (Zn, Cu)",
+        "quantity": "2,500 mg"
       },
       {
-        "name": "Harmal Extract",
-        "quantity": "750 mg"
+        "name": "Shatavari & Jivanti Botanicals",
+        "quantity": "3,000 mg"
+      },
+      {
+        "name": "Natural Stabilized Ecbolic Base",
+        "quantity": "q.s."
       }
     ],
-    "dosage": "100-200 ml daily post-calving for 3-5 days or as advised by veterinary consultant.",
+    "dosage": "Immediately post-calving: 100 ml twice daily for 3–5 days (total 500 ml course) | Retained Placenta (ROP): 200 ml initially, followed by 100 ml twice daily until complete cleaning.",
     "diseases": [
+      "uterine-infection-repeat-breeding",
       "milk-fever-hypocalcemia"
     ],
     "mrp": "₹220 / 500 ml Bottle",
@@ -714,7 +765,7 @@ export const PRODUCTS: SeedProduct[] = [
     "category": "Mineral Mixtures",
     "subCategory": "Chelated Mineral Powder",
     "summary": "Balanced Livestock Nutrition for Higher Milk Yield & Profitability — Premium Chelated Minerals, Vitamins & Probiotics.",
-    "description": "MILKYMEX-DS™ is a high-grade premium chelated mineral mixture powder enriched with essential minerals, vitamins, and probiotics. Specially formulated for cows, buffaloes, goats, sheep, and poultry to increase milk yield, fat percentage, bone strength, fertility, and immunity.",
+    "description": "MILKYMEX-DS™ is a high-potency BIS Type-II chelated area-specific mineral mixture powder reinforced with Bypass Fat, Bypass Protein, Live Yeast, and AD3E Vitamins. Designed to eliminate silent heat, boost peak daily milk yield, raise Fat & SNF %, and maximize calf birth weight.",
     "targetAnimals": [
       "COW",
       "BUFFALO",
@@ -747,36 +798,42 @@ export const PRODUCTS: SeedProduct[] = [
       "25 kg Pack / Bucket": "₹4,200"
     },
     "benefits": [
-      "Boosts daily milk production, Fat% & SNF significantly",
-      "Prevents silent heat, repeat breeding & anoestrus issues",
-      "Chelated Zinc, Copper, Manganese & Cobalt ensure 3x higher absorption",
-      "Strengthens skeletal frame, hooves and immune resistance",
-      "Balanced probiotics enhance overall gut fermentation and growth"
+      "Elevates daily milk yield along with consistent improvement in Milk Fat % and SNF levels",
+      "100% glycinate chelated Zinc, Copper, Manganese & Cobalt ensure superior intestinal absorption",
+      "Corrects anestrus, silent heat, ovarian cysts, and repeat breeding in dairy cows & buffaloes",
+      "Bypass Fat & Live Yeast sustain positive energy balance without ruminal acidosis",
+      "Prevents pica (licking mud/walls), bone demineralization, and milk-fever susceptibility",
+      "Improves herd immunity, mastitis resistance, and calf immunity during advanced pregnancy"
     ],
     "ingredients": [
       {
-        "name": "Calcium & Phosphorus (Chelated)",
-        "quantity": "25.5% / 12.75%"
+        "name": "Calcium & Available Phosphorus",
+        "quantity": "240g / 120g per kg"
       },
       {
         "name": "Chelated Zinc, Copper, Cobalt & Manganese",
-        "quantity": "High Bio-Available"
+        "quantity": "High Bio-Available Mix"
       },
       {
-        "name": "Vitamin A, D3, E & Nicotinamide",
-        "quantity": "Complete Matrix"
+        "name": "Bypass Fat & Bypass Protein Complex",
+        "quantity": "150g per kg"
       },
       {
-        "name": "Live Yeast & Shatavari Extracts",
-        "quantity": "Pure Extract"
+        "name": "Vitamin A, Vitamin D3 & Vitamin E",
+        "quantity": "7,00,000 IU / 70,000 IU / 250 mg"
+      },
+      {
+        "name": "Live Saccharomyces cerevisiae & Enzymes",
+        "quantity": "50 Billion CFU"
       }
     ],
-    "dosage": "Cattle & Buffalo: 50g daily | Calf, Sheep & Goat: 15-20g daily | Poultry: 1kg per 100kg feed mixture.",
+    "dosage": "High-Yielding Cow & Buffalo: 50–100 g daily mixed in concentrate feed | Calves, Goats & Sheep: 20–30 g daily | Bulk Feed Mixing: 1–2 kg per 100 kg cattle mash feed.",
     "diseases": [
       "nutritional-deficiency-milk-drop",
-      "poor-digestion-bloating"
+      "bone-weakness-deficiency",
+      "uterine-infection-repeat-breeding"
     ],
-    "mrp": "₹230 – ₹4,200 (Pack-wise MRP)",
+    "mrp": "₹230 – ₹4,200 (Pack-wise Price)",
     "storageInfo": "Keep container tightly sealed in a cool, dry place away from moisture. Shelf Life: 24 Months."
   },
   {
@@ -787,7 +844,7 @@ export const PRODUCTS: SeedProduct[] = [
     "category": "Calcium Supplements",
     "subCategory": "Calcium & Vitamin Bolus",
     "summary": "Slow-Release Chelated Calcium, Phosphorus & Vitamin D3 Bolus for Lactating Cows, Buffaloes & Dry Period Bone Support.",
-    "description": "CALCIMEX-BOLUS delivers sustained-release chelated calcium, available phosphorus, Vitamin D3, and B12 in easy-to-administer scored boluses. Ideal for routine calcium supplementation during late pregnancy and heavy lactation.",
+    "description": "CALCIMEX-BOLUS delivers sustained-release chelated Calcium, Phosphorus, Vitamin D3, Vitamin B12, and Magnesium in convenient blister-packed boluses. Ideal for routine calcium reinforcement during late pregnancy, post-calving recovery, and high-yield dairy lactation.",
     "targetAnimals": [
       "COW",
       "BUFFALO"
@@ -812,35 +869,42 @@ export const PRODUCTS: SeedProduct[] = [
       "100 Bolus Jar": "₹820"
     },
     "benefits": [
-      "Sustained daily calcium & phosphorus release for milking cows & buffaloes",
-      "Helps prevent sub-clinical hypocalcemia and bone demineralization",
-      "Fortified with Vitamin D3 and B12 for efficient intestinal absorption",
-      "Zero spillage blister strips convenient for field veterinarians"
+      "Sustained daily calcium & phosphorus release supports peak lactation milk production",
+      "Prevents sub-clinical hypocalcemia, parturient fatigue, and post-calving mineral depletion",
+      "High-potency Vitamin D3 and B12 maximize active calcium absorption across the gut wall",
+      "Strengthens bone density, pelvic joints, and prevents milk fever recurrence after drenching",
+      "Supports growing heifers and heavy-producing buffaloes with zero digestive upset",
+      "Foil blister strips protect potency in humid farm conditions — convenient for field vets"
     ],
     "ingredients": [
       {
-        "name": "Calcium (Chelated)",
+        "name": "Calcium (Chelated & Bio-Available)",
         "quantity": "2,000 mg"
       },
       {
-        "name": "Phosphorus",
+        "name": "Phosphorus (Ortho-Phosphate)",
         "quantity": "1,000 mg"
       },
       {
-        "name": "Vitamin D3",
+        "name": "Vitamin D3 (Cholecalciferol)",
         "quantity": "10,000 IU"
       },
       {
-        "name": "Vitamin B12",
+        "name": "Vitamin B12 (Cyanocobalamin)",
         "quantity": "100 mcg"
+      },
+      {
+        "name": "Leptadenia reticulata (Jivanti) & Magnesium",
+        "quantity": "150 mg"
       }
     ],
-    "dosage": "Cattle & Buffalo: 2 Bolus twice daily for 5-10 days or during peak lactation.",
+    "dosage": "Cow & Buffalo: 2 Bolus twice daily orally for 5–10 days or throughout peak lactation | Dry Pregnant Cows (last month): 2 Bolus daily.",
     "diseases": [
       "milk-fever-hypocalcemia",
+      "bone-weakness-deficiency",
       "nutritional-deficiency-milk-drop"
     ],
-    "mrp": "₹180 – ₹820 (Pack-wise MRP)",
+    "mrp": "₹180 – ₹820 (Pack-wise Price)",
     "storageInfo": "Store in a cool, dry place protected from moisture. Shelf Life: 24 Months."
   },
   {
@@ -851,7 +915,7 @@ export const PRODUCTS: SeedProduct[] = [
     "category": "Udder & Mastitis Care",
     "subCategory": "Udder Immunity & Vitamin H",
     "summary": "High-Potency Vitamin H (Biotin), Vitamin E, Selenium & Vitamin A Oral Liquid for Healthy Udder Tissue & Mastitis Defense.",
-    "description": "UDDER-CARE E+ regenerates udder epithelial tissues, lowers somatic cell count (SCC), and strengthens teat canal immunity against sub-clinical and clinical mastitis infections.",
+    "description": "UDDER-CARE E+ is a concentrated oral udder-immunity formulation combining high-dose Vitamin H (D-Biotin), Vitamin E, Organic Selenium, Vitamin A, and Zinc-Methionine. Specifically targets mammary epithelial healing, teat keratin plug fortification, and Somatic Cell Count (SCC) reduction.",
     "targetAnimals": [
       "COW",
       "BUFFALO",
@@ -879,34 +943,41 @@ export const PRODUCTS: SeedProduct[] = [
       "1 Litre Bottle": "₹890"
     },
     "benefits": [
-      "Strengthens udder keratin plug & reduces somatic cell count (SCC)",
-      "Accelerates udder tissue healing during mastitis & teat cracking",
-      "Promotes lustrous skin coat and stronger hooves with high-dose Biotin",
-      "Supports clean, high-grade milk production without antibiotic residue"
+      "Reinforces teat canal keratin barrier to block environmental mastitis pathogens naturally",
+      "Noticeably reduces Somatic Cell Count (SCC) and clears flaky or watery milk quality",
+      "Accelerates recovery from udder fibrosis, swollen quarters, and post-mastitis tissue damage",
+      "Rich Vitamin H (Biotin) strengthens hoof horn hardness alongside udder skin elasticity",
+      "Vitamins E & Organic Selenium boost white blood cell phagocytic defense around calving",
+      "Zero antibiotic residue — milk remains 100% saleable to dairies and cooperatives"
     ],
     "ingredients": [
       {
-        "name": "Vitamin H (Biotin)",
+        "name": "Vitamin H (Pure D-Biotin)",
         "quantity": "12.5 mg"
       },
       {
-        "name": "Vitamin E (Alpha-Tocopherol)",
+        "name": "Vitamin E (Alpha-Tocopheryl Acetate)",
         "quantity": "1,500 IU"
       },
       {
-        "name": "Organic Selenium",
+        "name": "Organic Selenium (Selenomethionine)",
         "quantity": "10 mg"
       },
       {
         "name": "Vitamin A & Vitamin D3",
         "quantity": "50,000 IU / 10,000 IU"
+      },
+      {
+        "name": "Chelated Zinc-Methionine",
+        "quantity": "500 mg"
       }
     ],
-    "dosage": "Cow & Buffalo: 10-20 ml daily for 10 days | Goat & Sheep: 5 ml daily.",
+    "dosage": "Dairy Cow & Buffalo: 10–20 ml daily for 10 days (during mastitis recovery or dry-off) | Goat & Sheep: 5 ml daily orally.",
     "diseases": [
+      "mastitis-udder-inflammation",
       "nutritional-deficiency-milk-drop"
     ],
-    "mrp": "₹260 – ₹890 (Pack-wise MRP)",
+    "mrp": "₹260 – ₹890 (Pack-wise Price)",
     "storageInfo": "Store in a cool, dark place away from sunlight. Shelf Life: 24 Months."
   },
   {
@@ -917,7 +988,7 @@ export const PRODUCTS: SeedProduct[] = [
     "category": "Uterine & Fertility Boosters",
     "subCategory": "Heat Induction & Fertility",
     "summary": "Chelated Copper, Zinc, Cobalt, Phosphorus & Vitamin A-E Fertility Bolus for Silent Heat & Repeat Breeding Cows & Buffaloes.",
-    "description": "FERTIMEX-HEAT corrects trace mineral imbalances responsible for silent heat, delayed ovulation, and repeat breeding in dairy cows and heifers, stimulating healthy ovarian follicle maturity and strong conception.",
+    "description": "FERTIMEX-HEAT provides balanced amino-acid chelated Copper, Zinc, Cobalt, Manganese, Phosphorus, and Reproductive Vitamins A & E. Scientifically resolves silent estrus, inactive ovaries, and hormonal deficiency behind costly repeat breeding in dairy cattle and buffaloes.",
     "targetAnimals": [
       "COW",
       "BUFFALO"
@@ -942,34 +1013,41 @@ export const PRODUCTS: SeedProduct[] = [
       "30 Bolus Box": "₹660"
     },
     "benefits": [
-      "Induces timely ovulatory estrus in silent heat & anoestrus animals",
-      "Improves AI conception rate & reduces costly repeat breeding cycles",
-      "Chelated Copper, Zinc & Cobalt nourish reproductive tract hormones",
-      "Non-hormonal mineral-vitamin support safe for pregnant/lactating cattle"
+      "Triggers timely, observable behavioral heat in silent-heat and anoestrus cows & heifers",
+      "Enhances ovarian follicle maturation and ovum quality for higher first-AI conception rates",
+      "Significantly cuts repeat-breeding cycles and prolonged dry period farm losses",
+      "Chelated Zinc & Copper strengthen uterine endometrial lining for healthy embryo implantation",
+      "100% non-hormonal nutritional formula — avoids hormonal ovarian cysts or shock",
+      "Safe co-therapy alongside AI, CIDR, or synchronized dairy breeding protocols"
     ],
     "ingredients": [
       {
-        "name": "Chelated Copper",
+        "name": "Chelated Copper Glycinate",
         "quantity": "1,200 mg"
       },
       {
-        "name": "Chelated Zinc",
+        "name": "Chelated Zinc Glycinate",
         "quantity": "1,500 mg"
       },
       {
-        "name": "Cobalt & Available Phosphorus",
+        "name": "Chelated Cobalt & Available Phosphorus",
         "quantity": "150 mg / 1,000 mg"
       },
       {
-        "name": "Vitamins A & E",
+        "name": "Vitamin A & Vitamin E (Reproductive Grade)",
         "quantity": "50,000 IU / 500 IU"
+      },
+      {
+        "name": "Shatavari & Ashwagandha Reproductive Base",
+        "quantity": "500 mg"
       }
     ],
-    "dosage": "1 Bolus daily for 10 consecutive days prior to expected breeding cycle.",
+    "dosage": "Cow, Buffalo & Heifer: 1 Bolus daily orally for 10–20 consecutive days before expected breeding / AI cycle.",
     "diseases": [
+      "uterine-infection-repeat-breeding",
       "nutritional-deficiency-milk-drop"
     ],
-    "mrp": "₹240 – ₹660 (Pack-wise MRP)",
+    "mrp": "₹240 – ₹660 (Pack-wise Price)",
     "storageInfo": "Store in cool dry place inside sealed blister strip. Shelf Life: 24 Months."
   },
   {
@@ -980,7 +1058,7 @@ export const PRODUCTS: SeedProduct[] = [
     "category": "Rumen & Gut Health",
     "subCategory": "Probiotic & Digestive Bolus",
     "summary": "High-Concentration Saccharomyces cerevisiae, Lactobacillus & Digestive Enzymes Bolus for Acute Indigestion & Off-Feed Recovery.",
-    "description": "PROBIO-RUMEN BOLUS repopulates healthy rumen microflora rapidly after grain overload, acidosis, anorexia, or prolonged antibiotic treatment, restoring Cud chewing and feed digestibility.",
+    "description": "PROBIO-RUMEN BOLUS combines 35 Billion CFU of live anaerobic Saccharomyces cerevisiae, Lactobacillus acidophilus, DL-Methionine, Cobalt, and herbal enzymes. Rapidly arrests ruminal acidosis, grain overload, tympany, and antibiotic-induced anorexia.",
     "targetAnimals": [
       "COW",
       "BUFFALO",
@@ -1007,34 +1085,41 @@ export const PRODUCTS: SeedProduct[] = [
       "50 Bolus Jar": "₹580"
     },
     "benefits": [
-      "Rapidly stabilizes rumen pH during acidosis and sudden feed changes",
-      "Restarts rumination & cud chewing in off-feed cattle and goats",
-      "Improves fiber digestion and milk fat percentage naturally",
-      "Safe co-therapy alongside veterinary antibiotics"
+      "Stabilizes rumen pH immediately during grain engorgement, acidosis, and lush-fodder bloat",
+      "Repopulates beneficial cellulolytic microflora killed by oral or injectable antibiotics",
+      "Restarts vigorous rumination and cud chewing in dull, off-feed cows and buffaloes",
+      "Improves crude fiber breakdown, nutrient assimilation, and daily milk Fat percentage",
+      "Contains DL-Methionine & Cobalt to synthesize microbial Vitamin B12 inside the rumen",
+      "Convenient scored bolus easily crushed with jaggery or given intact via balling gun"
     ],
     "ingredients": [
       {
-        "name": "Saccharomyces cerevisiae",
+        "name": "Saccharomyces cerevisiae (Live Yeast)",
         "quantity": "30 Billion CFU"
       },
       {
-        "name": "Lactobacillus acidophilus",
+        "name": "Lactobacillus acidophilus & sporogenes",
         "quantity": "5 Billion CFU"
       },
       {
-        "name": "DL-Methionine & Cobalt",
+        "name": "DL-Methionine & Cobalt Sulphate",
         "quantity": "500 mg / 40 mg"
       },
       {
-        "name": "Herbal Digestive Enzymes",
+        "name": "Phytase, Cellulase & Alpha-Amylase",
         "quantity": "1,000 mg"
+      },
+      {
+        "name": "Nux Vomica & Sodium Bicarbonate Buffer",
+        "quantity": "850 mg"
       }
     ],
-    "dosage": "Cattle & Buffalo: 2 Bolus twice daily for 3-5 days | Goat & Sheep: 1/2 Bolus daily.",
+    "dosage": "Cow & Buffalo: 2 Bolus twice daily for 3–5 days | Calves, Goat & Sheep: 1/2 to 1 Bolus daily for 3 days.",
     "diseases": [
-      "poor-digestion-bloating"
+      "poor-digestion-bloating",
+      "nutritional-deficiency-milk-drop"
     ],
-    "mrp": "₹155 – ₹580 (Pack-wise MRP)",
+    "mrp": "₹155 – ₹580 (Pack-wise Price)",
     "storageInfo": "Keep lid tightly closed in a cool, dry place. Shelf Life: 24 Months."
   },
   {
@@ -1045,7 +1130,7 @@ export const PRODUCTS: SeedProduct[] = [
     "category": "Dewormers & Parasite Control",
     "subCategory": "Broad-Spectrum Oral Dewormer",
     "summary": "Broad-Spectrum Albendazole 2.5% & Ivermectin 0.1% Oral Suspension for Roundworms, Tapeworms, Lungworms & Mites.",
-    "description": "ANIMEX WORM-NIL combines Albendazole and Ivermectin in a smooth liver-friendly base for complete internal and external deworming of dairy cattle, buffaloes, goats, sheep, and horses.",
+    "description": "ANIMEX WORM-NIL is a dual-spectrum veterinary anthelmintic oral suspension combining micronized Albendazole IP (25 mg/ml) and Ivermectin IP (1 mg/ml) in a hepatoprotective Silymarin base. Eradicates roundworms, tapeworms, lungworms, and blood-sucking mites without stressful liver shock.",
     "targetAnimals": [
       "COW",
       "BUFFALO",
@@ -1077,31 +1162,38 @@ export const PRODUCTS: SeedProduct[] = [
       "1 Litre Bottle": "₹1,250"
     },
     "benefits": [
-      "Dual-action control against roundworms, tapeworms, lungworms & lice",
-      "Helps relieve worm-induced diarrhea, bottle jaw & stunted calf growth",
-      "Improves feed conversion & restores body condition score",
-      "Smooth palatable suspension easy for drenching"
+      "Broad-spectrum eradication of adult & larval roundworms, tapeworms (Moniezia), and lungworms",
+      "Ivermectin component simultaneously suppresses nasal bots, mange mites, and sucking lice",
+      "Eliminates worm-induced calf pot-belly, chronic watery diarrhea, and sub-mandibular edema (bottle jaw)",
+      "Protective Silymarin hepato-base safeguards the liver during deworming stress",
+      "Boosts daily feed utilization, milk yield recovery post-deworming, and calf growth rate",
+      "Micronized suspension prevents nozzle choking and doses accurately across large & small ruminants"
     ],
     "ingredients": [
       {
-        "name": "Albendazole IP",
-        "quantity": "25 mg / ml"
+        "name": "Albendazole IP (Micronized)",
+        "quantity": "25 mg / ml (2.5% w/v)"
       },
       {
         "name": "Ivermectin IP",
-        "quantity": "1 mg / ml"
+        "quantity": "1 mg / ml (0.1% w/v)"
       },
       {
-        "name": "Silymarin Hepato-Base",
-        "quantity": "Protective q.s."
+        "name": "Silymarin Hepato-Protective Complex",
+        "quantity": "5 mg / ml"
+      },
+      {
+        "name": "Palatable Stabilized Oral Suspension Base",
+        "quantity": "q.s."
       }
     ],
-    "dosage": "1 ml per 3 kg body weight orally (consult veterinarian during early pregnancy).",
+    "dosage": "Cow, Buffalo, Goat, Sheep & Horse: 1 ml per 3 kg body weight as a single oral drench (i.e., 30 ml per 90 kg, 100 ml for 300 kg cow). Repeat every 90 days; avoid first 45 days of pregnancy.",
     "diseases": [
       "poor-digestion-bloating",
+      "ticks-mites-fmd-wounds",
       "liver-dysfunction-toxin"
     ],
-    "mrp": "₹75 – ₹1,250 (Pack-wise MRP)",
+    "mrp": "₹75 – ₹1,250 (Pack-wise Price)",
     "storageInfo": "Shake well before use. Store away from light & children. Shelf Life: 24 Months."
   },
   {
@@ -1112,7 +1204,7 @@ export const PRODUCTS: SeedProduct[] = [
     "category": "Dewormers & Parasite Control",
     "subCategory": "Liver Fluke & Roundworm Control",
     "summary": "Targeted Fasciolicidal Oral Suspension for Immature & Mature Liver Flukes, Stomach Flukes & Gastrointestinal Nematodes.",
-    "description": "FLUKEMEX PLUS eradicates all stages of Fasciola hepatica (liver flukes) along with gastrointestinal nematodes, preventing chronic liver damage, anemia, and monsoon grazing weight loss.",
+    "description": "FLUKEMEX PLUS delivers synergistic Triclabendazole (50 mg/ml) and Ivermectin IP (1 mg/ml) specifically engineered to destroy early immature, migrating immature, and adult stages of Fasciola hepatica (liver flukes) along with amphistomes and nematodes.",
     "targetAnimals": [
       "COW",
       "BUFFALO",
@@ -1141,30 +1233,37 @@ export const PRODUCTS: SeedProduct[] = [
       "1 Litre Bottle": "₹1,620"
     },
     "benefits": [
-      "Eliminates both immature & adult liver flukes effectively",
-      "Protects grazing cattle, buffaloes & sheep during monsoon seasons",
-      "Controls blood-sucking worms causing anemia and weakness",
-      "Restores liver performance when paired with ANIMEX LIV"
+      "Kills all 3 life-cycle stages of liver flukes (early immature 2-week larvae through mature adults)",
+      "Prevents fatal fascioliasis, hepatitis, bile-duct fibrosis, and bottle jaw in marshy/monsoon areas",
+      "Dual Ivermectin action clears Haemonchus blood-sucking stomach worms causing severe anemia",
+      "Ideal strategic monsoon & post-monsoon herd drench for sheep, goats, buffaloes & grazing cows",
+      "Safe when followed by ANIMEX LIV hepatic tonic to rebuild liver glycogen and milk output",
+      "Smooth, uniform micronized oral suspension for stress-free flock and herd drenching"
     ],
     "ingredients": [
       {
-        "name": "Triclabendazole",
-        "quantity": "50 mg / ml"
+        "name": "Triclabendazole (Veterinary Grade)",
+        "quantity": "50 mg / ml (5.0% w/v)"
       },
       {
         "name": "Ivermectin IP",
-        "quantity": "1 mg / ml"
+        "quantity": "1 mg / ml (0.1% w/v)"
       },
       {
-        "name": "Stabilized Oral Suspension Base",
+        "name": "Vit. B12 / Co-Stabilizer Base",
+        "quantity": "Enriched q.s."
+      },
+      {
+        "name": "Buffered Aqueous Suspension Base",
         "quantity": "q.s."
       }
     ],
-    "dosage": "Cattle & Buffalo: 1 ml per 5 kg body weight | Sheep & Goat: 1 ml per 4 kg body weight.",
+    "dosage": "Cattle & Buffalo: 1 ml per 5 kg body weight (60 ml for 300 kg animal) | Sheep & Goat: 1 ml per 4 kg body weight (10 ml for 40 kg animal) orally as single dose.",
     "diseases": [
-      "liver-dysfunction-toxin"
+      "liver-dysfunction-toxin",
+      "ticks-mites-fmd-wounds"
     ],
-    "mrp": "₹245 – ₹1,620 (Pack-wise MRP)",
+    "mrp": "₹245 – ₹1,620 (Pack-wise Price)",
     "storageInfo": "Shake vigorously before drenching. Store below 30°C. Shelf Life: 24 Months."
   },
   {
@@ -1175,7 +1274,7 @@ export const PRODUCTS: SeedProduct[] = [
     "category": "Ectoparasite & Wound Care",
     "subCategory": "Tick & Mite Topical Spray",
     "summary": "Non-Toxic Herbal Neem, Karanj & Citronella Topical Trigger Spray for Fast Relief from Ticks, Lice, Mites & Shed Flies.",
-    "description": "ECTO-GUARD SPRAY is an eco-friendly herbal ectoparasite repellent safe for dairy cattle, calves, goats, and pets, keeping coats clean and protecting milk animals from tick-borne fevers.",
+    "description": "ECTO-GUARD SPRAY is an all-natural botanical ectoparasite repellent & knockdown spray formulated with cold-pressed Neem Azadirachtin, Karanj Seed Oil, Citronella, Lemongrass, and Camphor. Safe for dairy cows, calves, goats, and shed environments without toxic organophosphate poisoning.",
     "targetAnimals": [
       "COW",
       "BUFFALO",
@@ -1203,28 +1302,36 @@ export const PRODUCTS: SeedProduct[] = [
       "500 ml Trigger Spray": "₹380"
     },
     "benefits": [
-      "Repels ticks, fleas, lice, mites and biting flies safely",
-      "100% herbal non-organophosphate formula safe around milking animals",
-      "Reduces stress scratching and prevents tick-borne irritation",
-      "Ergonomic trigger nozzle covers full body & ears effortlessly"
+      "Knocks down & repels cattle ticks (Boophilus), mange mites, lice, fleas, and biting stable flies",
+      "100% herbal non-chemical formula — zero risk of toxic residue or skin irritation during milking",
+      "Reduces bloody tick-bite stress and lowers transmission risk of Theileriosis, Babesiosis & Anaplasmosis",
+      "Keeps animal skin coat clean, calm, and bite-free so resting cows chew cud and yield more milk",
+      "Long-lasting botanical aroma also repels mosquitoes & flies when sprayed on shed walls/floors",
+      "Heavy-duty misty trigger sprayer covers underbelly, dewlap, ear bases, and tail switch cleanly"
     ],
     "ingredients": [
       {
-        "name": "Neem Azadirachtin Oil",
+        "name": "Neem Azadirachtin Oil (Cold-Pressed)",
         "quantity": "3.0% w/v"
       },
       {
-        "name": "Karanj Seed Extract",
+        "name": "Karanj (Pongamia glabra) Seed Oil",
         "quantity": "5.0% w/v"
       },
       {
-        "name": "Citronella & Camphor Oil",
+        "name": "Citronella & Lemongrass Essential Oils",
         "quantity": "2.5% w/v"
+      },
+      {
+        "name": "Camphor & Eucalyptus Botanical Distillate",
+        "quantity": "1.5% w/v"
       }
     ],
-    "dosage": "Spray uniformly against coat grain on neck, ears, legs & shed walls twice weekly.",
-    "diseases": [],
-    "mrp": "₹210 – ₹380 (Pack-wise MRP)",
+    "dosage": "External Use Only: Spray uniformly against hair coat direction on ticks, behind ears, dewlap, udder base & legs twice weekly. Also mist shed corners.",
+    "diseases": [
+      "ticks-mites-fmd-wounds"
+    ],
+    "mrp": "₹210 – ₹380 (Pack-wise Price)",
     "storageInfo": "For external veterinary use only. Store away from open flame. Shelf Life: 24 Months."
   },
   {
@@ -1235,7 +1342,7 @@ export const PRODUCTS: SeedProduct[] = [
     "category": "Ectoparasite & Wound Care",
     "subCategory": "Wound & FMD Foot Care",
     "summary": "Rapid Herbal Antiseptic, Anti-Maggot & Foot-and-Mouth (FMD) Lesion Healing Spray for Livestock.",
-    "description": "ANIMEX HEAL-SPRAY penetrates deep into hoof lesions, surgical cuts, umbilical cords, and maggot-infested wounds with natural Devadaru, Eucalyptus, Neem, and Turmeric oils for fast sterile healing.",
+    "description": "ANIMEX HEAL-SPRAY is an advanced broad-spectrum herbal antiseptic, anti-maggot, and tissue-regenerating wound spray powered by Devadaru (Cedrus deodara), Eucalyptus, Neem, Karanj, and Curcuma longa (Turmeric) oils. Provides fast, non-stinging relief on FMD lesions, maggot wounds, and surgical incisions.",
     "targetAnimals": [
       "COW",
       "BUFFALO",
@@ -1263,28 +1370,37 @@ export const PRODUCTS: SeedProduct[] = [
       "250 ml Spray Can": "₹340"
     },
     "benefits": [
-      "Accelerates healing in FMD mouth/foot lesions and yoke galls",
-      "Repels flies & clears maggots naturally without harsh stinging",
-      "Forms a protective herbal barrier over cuts, incisions & udder scratches",
-      "No antibiotic staining or toxic residue"
+      "Accelerates rapid epithelization in Foot-and-Mouth Disease (FMD) mouth/hoof lesions & yoke galls",
+      "Flushes out screw-worm maggots cleanly and prevents fly egg-laying on open traumatic wounds",
+      "Forms a breathable protective antimicrobial film over dehorning, castration, and naval wounds",
+      "Gentle herbal base promotes quick healing on cracked teats and udder skin scratches",
+      "Non-staining botanical oil base avoids toxic chemical burn or harsh tissue necrosis",
+      "360-degree fine aerosol spray valve reaches deep hoof clefts and interdigital sores effortlessly"
     ],
     "ingredients": [
       {
-        "name": "Devadaru Oil",
-        "quantity": "10.0%"
+        "name": "Devadaru (Cedrus deodara) Oil",
+        "quantity": "10.0% w/v"
       },
       {
-        "name": "Eucalyptus & Neem Oil",
-        "quantity": "8.0%"
+        "name": "Eucalyptus & Neem Bark Oil",
+        "quantity": "8.0% w/v"
       },
       {
-        "name": "Turmeric & Camphor Base",
-        "quantity": "5.0%"
+        "name": "Karanj Oil & Curcuma longa (Turmeric)",
+        "quantity": "5.0% w/v"
+      },
+      {
+        "name": "Camphor & Propellant Solvent Base",
+        "quantity": "Antiseptic q.s."
       }
     ],
-    "dosage": "Clean affected wound area gently and spray twice daily until complete recovery.",
-    "diseases": [],
-    "mrp": "₹165 – ₹340 (Pack-wise MRP)",
+    "dosage": "External Application Only: Gently clean wound/hoof debris with sterile water or dilute antiseptic, shake can well, and spray evenly twice daily until complete healing.",
+    "diseases": [
+      "ticks-mites-fmd-wounds",
+      "mastitis-udder-inflammation"
+    ],
+    "mrp": "₹165 – ₹340 (Pack-wise Price)",
     "storageInfo": "Pressurized/topical spray. Keep in a cool place away from heat. Shelf Life: 24 Months."
   },
   {
@@ -1295,7 +1411,7 @@ export const PRODUCTS: SeedProduct[] = [
     "category": "Electrolytes & Stress Care",
     "subCategory": "Summer Heat & Hydration Powder",
     "summary": "Coated Vitamin C, Betaine Anhydrous & Balanced Electrolytes for Summer Heat Stress, Panting & Transport Dehydration.",
-    "description": "COOLMEX-C rapidly restores cellular hydration and electrolyte balance during peak Indian summers, preventing sudden milk drop in dairy herds and heat-stroke mortality in poultry flocks.",
+    "description": "COOLMEX-C blends heat-stable micro-encapsulated Vitamin C (Ascorbic Acid), Betaine Anhydrous (natural osmolyte), Potassium, Sodium, Citrate, and rapid energy Dextrose. Engineered to prevent heat stroke, summer panting, dehydration, and seasonal milk drop in livestock & poultry.",
     "targetAnimals": [
       "COW",
       "BUFFALO",
@@ -1325,10 +1441,12 @@ export const PRODUCTS: SeedProduct[] = [
       "5 kg Bucket": "₹1,750"
     },
     "benefits": [
-      "Prevents summer heat stroke, excessive panting & milk yield drop",
-      "Betaine & Vitamin C maintain osmotic cell hydration rapidly",
-      "Ideal recovery drink post-vaccination, deworming & transport stress",
-      "Dissolves instantly in drinking water or daily feed"
+      "Rapidly lowers body heat stress, open-mouth panting, and heat-stroke mortality in hot summers",
+      "Betaine Anhydrous preserves cellular osmotic water balance during extreme dehydration & fever",
+      "Stops sudden summer milk volume drop and maintains dairy feed intake cleanly",
+      "Coated Vitamin C reduces cortisol spikes caused by transport, crowding, and vaccination",
+      "Restores blood pH & lost sodium-potassium electrolytes quickly during scouring/diarrhea",
+      "100% water-soluble micro-crystalline powder dissolves cleanly in troughs and poultry nipples"
     ],
     "ingredients": [
       {
@@ -1336,19 +1454,24 @@ export const PRODUCTS: SeedProduct[] = [
         "quantity": "10,000 mg"
       },
       {
-        "name": "Betaine Anhydrous",
+        "name": "Betaine Anhydrous (Natural Osmolyte)",
         "quantity": "15,000 mg"
       },
       {
-        "name": "Sodium, Potassium, Chloride & Dextrose",
-        "quantity": "Balanced Electrolyte Matrix"
+        "name": "Sodium Citrate, Chloride & Potassium",
+        "quantity": "Balanced Electrolyte Salts"
+      },
+      {
+        "name": "Dextrose Monohydrate & Magnesium",
+        "quantity": "Energy Base q.s."
       }
     ],
-    "dosage": "Cattle & Buffalo: 50g daily in water/feed | Poultry: 100g per 1,000 birds in drinking water.",
+    "dosage": "Cow & Buffalo: 50 g daily dissolved in cool drinking water or feed | Sheep, Goat & Calves: 15–20 g daily | Poultry: 100 g per 1,000 birds in drinking water during hot afternoons.",
     "diseases": [
-      "nutritional-deficiency-milk-drop"
+      "nutritional-deficiency-milk-drop",
+      "poor-digestion-bloating"
     ],
-    "mrp": "₹215 – ₹1,750 (Pack-wise MRP)",
+    "mrp": "₹215 – ₹1,750 (Pack-wise Price)",
     "storageInfo": "Seal jar tightly after each use to protect from humidity. Shelf Life: 24 Months."
   },
   {
@@ -1359,7 +1482,7 @@ export const PRODUCTS: SeedProduct[] = [
     "category": "Metabolic & Energy Boosters",
     "subCategory": "Oral Ketosis & Glucose Booster",
     "summary": "High-Energy Propylene Glycol (85% w/v), Niacinamide & Cobalt Liquid for Negative Energy Balance & Post-Calving Ketosis.",
-    "description": "ENERGEX-PG provides immediate glucogenic energy precursors to high-yielding dairy cows during transition and early lactation, preventing ketosis, acetone breath, and sharp milk yield decline.",
+    "description": "ENERGEX-PG is an ultra-concentrated glucogenic energy solution containing USP-grade Propylene Glycol (85% w/v), Niacinamide (Vitamin B3), Cobalt, and Vitamin B12. Quickly reverses Negative Energy Balance (NEB), clinical ketosis, pregnancy toxemia, and post-calving appetite loss.",
     "targetAnimals": [
       "COW",
       "BUFFALO"
@@ -1384,14 +1507,16 @@ export const PRODUCTS: SeedProduct[] = [
       "1 Litre Bottle": "₹590"
     },
     "benefits": [
-      "Rapidly elevates blood glucose levels to correct Ketosis & pregnancy toxemia",
-      "Prevents fatty liver mobilization during heavy early lactation",
-      "Niacin & Cobalt stimulate rumen propionate conversion and appetite",
-      "Supports transition cows 10 days pre- and post-calving"
+      "Immediately elevates blood glucose via ruminal propionate without causing lactic acidosis",
+      "Clears acetone breath, sluggishness, and ketotic milk drop in newly calved dairy cows",
+      "Prevents fatty liver infiltration by halting excessive adipose fat breakdown post-calving",
+      "High-dose Niacinamide (Vit. B3) supports hepatic lipid clearance and boosts early milk peak",
+      "Essential crisis-management drench for twin-bearing pregnant ewes/does with pregnancy toxemia",
+      "Safe during transition period (10 days pre-calving through 30 days post-calving)"
     ],
     "ingredients": [
       {
-        "name": "Propylene Glycol (USP Grade)",
+        "name": "Propylene Glycol (USP Glucogenic Grade)",
         "quantity": "85% w/v"
       },
       {
@@ -1399,16 +1524,21 @@ export const PRODUCTS: SeedProduct[] = [
         "quantity": "5,000 mg"
       },
       {
-        "name": "Cobalt Sulphate & Vit B12",
+        "name": "Cobalt Sulphate & Vitamin B12",
         "quantity": "120 mg / 500 mcg"
+      },
+      {
+        "name": "Stabilized Energy Synergist Base",
+        "quantity": "q.s."
       }
     ],
-    "dosage": "Ketosis / Weakness: 200 ml orally twice daily for 3-5 days | Maintenance: 100 ml daily.",
+    "dosage": "Acute Ketosis / Downer Recovery: 200 ml orally twice daily for 3–5 days | Transition Prevention: 100 ml daily from 7 days pre-calving to 14 days post-calving | Sheep & Goat: 40–60 ml twice daily.",
     "diseases": [
       "milk-fever-hypocalcemia",
-      "liver-dysfunction-toxin"
+      "liver-dysfunction-toxin",
+      "nutritional-deficiency-milk-drop"
     ],
-    "mrp": "₹320 – ₹590 (Pack-wise MRP)",
+    "mrp": "₹320 – ₹590 (Pack-wise Price)",
     "storageInfo": "Store in a cool dry place. Keep cap tightly closed. Shelf Life: 24 Months."
   },
   {
@@ -1419,7 +1549,7 @@ export const PRODUCTS: SeedProduct[] = [
     "category": "Goat, Sheep & Calf Care",
     "subCategory": "Calf Growth & Milk Replacer",
     "summary": "Complete Early-Life Nutrition Tonic with Lysine, Methionine, Vitamins A-D3-E & Gut Shield for Faster Calf & Heifer Development.",
-    "description": "CALF-GROW PRO builds strong immunity, accelerates daily weight gain, prevents calf scours, and brings young dairy heifers to healthy breeding weight months earlier.",
+    "description": "CALF-GROW PRO is a complete early-life pediatric nutrition tonic formulated with L-Lysine, DL-Methionine, Colostrum Immunoglobulins-support Zinc, Iron, and Vitamins A-D3-E-B12. Bridges the maternal immunity gap and accelerates frame, muscle, and organ development in dairy calves.",
     "targetAnimals": [
       "COW",
       "BUFFALO"
@@ -1446,31 +1576,38 @@ export const PRODUCTS: SeedProduct[] = [
       "5 Litre Can": "₹1,680"
     },
     "benefits": [
-      "Accelerates daily weight gain & early skeletal frame development",
-      "Boosts maternal-gap immunity in newborn cow & buffalo calves",
-      "Amino acids L-Lysine & Methionine improve muscle & organ growth",
-      "Brings dairy heifers to early maturity for first calving"
+      "Bridges early-life immunity gap and strengthens calf resistance against scours and pneumonia",
+      "Essential amino acids L-Lysine & DL-Methionine fuel rapid muscle mass and daily weight gain",
+      "Prevents neonatal nutritional anemia and hair-coat roughness with organic Iron & Zinc",
+      "Brings dairy heifers to optimum breeding body weight 2–3 months ahead of standard schedule",
+      "Supports healthy rumen papillae adaptation alongside starter creep feed and milk",
+      "Pleasant vanilla-herbal palatability ensures zero rejection in newborn milk pails"
     ],
     "ingredients": [
       {
-        "name": "L-Lysine & DL-Methionine",
+        "name": "L-Lysine & DL-Methionine (Amino Acids)",
         "quantity": "3,000 mg"
       },
       {
-        "name": "Vitamins A, D3, E & B12",
-        "quantity": "Balanced Calf Formula"
+        "name": "Vitamins A, D3, E & B12 Complex",
+        "quantity": "High Pediatric Potency"
       },
       {
-        "name": "Colostrum Bio-Actives & Zinc",
+        "name": "Chelated Iron, Zinc & Copper",
+        "quantity": "1,200 mg"
+      },
+      {
+        "name": "Colostrum Bio-Actives & Yeast Nucleotides",
         "quantity": "1,000 mg"
       }
     ],
-    "dosage": "Newborn & Growing Calves: 15-25 ml daily mixed in milk or drinking water.",
+    "dosage": "Newborn Calves (Week 1–4): 15 ml daily mixed in warm milk/water | Growing Calves & Heifers: 25–30 ml daily orally | Goat Kids & Lambs: 5 ml daily.",
     "diseases": [
+      "bone-weakness-deficiency",
       "nutritional-deficiency-milk-drop",
       "poor-digestion-bloating"
     ],
-    "mrp": "₹210 – ₹1,680 (Pack-wise MRP)",
+    "mrp": "₹210 – ₹1,680 (Pack-wise Price)",
     "storageInfo": "Store away from sunlight. Shake well before pouring. Shelf Life: 24 Months."
   },
   {
@@ -1481,7 +1618,7 @@ export const PRODUCTS: SeedProduct[] = [
     "category": "Goat, Sheep & Calf Care",
     "subCategory": "Goat & Sheep Growth Formula",
     "summary": "Specialized Goat & Sheep Liquid Weight Gainer, Appetite Stimulant & Milk Enhancer Enriched with Chelated Minerals & Herbs.",
-    "description": "GOAT-FAT GOLD is tailored for Osmanabadi, Sirohi, Boer, and local stall-fed goat & sheep units to boost daily body weight gain, meat yield, shiny coat, and healthy kid survival.",
+    "description": "GOAT-FAT GOLD is a specialized small-ruminant metabolic tonic engineered for Osmanabadi, Sirohi, Boer, Black Bengal, and commercial stall-fed goat & sheep units. Combines amino-acid chelated trace minerals, Choline, B-Complex, Shatavari, and Guduchi to optimize daily meat & milk performance.",
     "targetAnimals": [
       "GOAT",
       "SHEEP"
@@ -1508,31 +1645,38 @@ export const PRODUCTS: SeedProduct[] = [
       "5 Litre Can": "₹1,450"
     },
     "benefits": [
-      "Rapidly increases daily weight gain & meat yield in stall-fed goats",
-      "Stimulates fodder appetite and strengthens sheep & goat immunity",
-      "Enhances doe milk output for healthier twin/triplet kids",
-      "Promotes glossy coat and strong hooves with chelated Zinc & Copper"
+      "Accelerates healthy lean weight gain and dressing percentage in stall-fed bucks & lambs",
+      "Stimulates strong green-fodder and concentrate appetite after deworming or seasonal change",
+      "Boosts lactating doe milk yield to support vigorous growth in twin and triplet kids",
+      "Chelated Zinc & Copper maintain thick, glossy skin coat and sturdy hooves cleanly",
+      "Guduchi & Shatavari extracts fortify herd immunity against PPR-stress and monsoon colds",
+      "Economical low daily dose easy to drench via dosing gun or mix in drinking water"
     ],
     "ingredients": [
       {
-        "name": "Chelated Trace Minerals",
-        "quantity": "High Strength"
+        "name": "Chelated Trace Minerals (Zn, Cu, Co, Fe)",
+        "quantity": "Small Ruminant Blend"
       },
       {
-        "name": "Choline & Amino Acids",
+        "name": "Choline Chloride, L-Lysine & Methionine",
         "quantity": "2,500 mg"
       },
       {
-        "name": "Herbal Appetizers (Shatavari, Guduchi)",
+        "name": "Shatavari, Guduchi & Ashwagandha",
         "quantity": "2,000 mg"
+      },
+      {
+        "name": "Vitamins A, D3, E & B-Complex",
+        "quantity": "Fortified Tonic Base"
       }
     ],
-    "dosage": "Adult Goats & Sheep: 10-20 ml daily | Kids & Lambs: 5-10 ml daily.",
+    "dosage": "Adult Goats & Sheep: 10–20 ml daily orally | Fattening Bucks / Rams: 20 ml daily | Growing Kids & Lambs (>1 month): 5–10 ml daily.",
     "diseases": [
       "nutritional-deficiency-milk-drop",
-      "poor-digestion-bloating"
+      "poor-digestion-bloating",
+      "bone-weakness-deficiency"
     ],
-    "mrp": "₹185 – ₹1,450 (Pack-wise MRP)",
+    "mrp": "₹185 – ₹1,450 (Pack-wise Price)",
     "storageInfo": "Store in a cool dry place. Shake before use. Shelf Life: 24 Months."
   },
   {
@@ -1543,7 +1687,7 @@ export const PRODUCTS: SeedProduct[] = [
     "category": "Poultry Supplements",
     "subCategory": "Broiler Growth & Vitamin Liquid",
     "summary": "Concentrated Water-Soluble Vitamins A, D3, E, K, C & Essential Amino Acids for Broiler Weight Gain, Uniformity & Low FCR.",
-    "description": "POULTRY-BROIL VITA delivers rapid-acting fat-soluble vitamins and limiting amino acids in drinking water to optimize Feed Conversion Ratio (FCR), flock uniformity, and post-vaccination stress recovery.",
+    "description": "POULTRY-BROIL VITA delivers a highly concentrated, 100% water-soluble matrix of Vitamins A, D3, E, K, C, and limiting essential amino acids L-Lysine & DL-Methionine. Engineered for commercial broilers, growers, and breeders to minimize early chick mortality and achieve lower FCR.",
     "targetAnimals": [
       "POULTRY"
     ],
@@ -1569,10 +1713,12 @@ export const PRODUCTS: SeedProduct[] = [
       "5 Litre Can": "₹1,920"
     },
     "benefits": [
-      "Improves broiler Feed Conversion Ratio (FCR) and market body weight",
-      "Minimizes chick early mortality & post-vaccination stress",
-      "100% water-soluble without clogging automatic poultry drinkers",
-      "Boosts flock immunity and feather uniformity"
+      "Optimizes Feed Conversion Ratio (FCR) and achieves uniform target market weight faster",
+      "Protects day-old chicks from early yolk-sac stress, debeaking shock, and vaccine reactions",
+      "Balanced Vitamins A, D3 & E fortify respiratory mucosal immunity against CRD & viral threats",
+      "Vitamin K3 strengthens capillary integrity and prevents hemorrhagic gut/cocci blood loss",
+      "Complete zero-sediment water solubility — safe for nipple drinkers and bell waterers",
+      "Boosts breeder flock fertility, hatchability, and day-old chick vigor cleanly"
     ],
     "ingredients": [
       {
@@ -1580,19 +1726,24 @@ export const PRODUCTS: SeedProduct[] = [
         "quantity": "12,00,000 IU / 2,00,000 IU"
       },
       {
-        "name": "Vitamin E & Vitamin C",
-        "quantity": "2,500 mg"
+        "name": "Vitamin E & Vitamin K3",
+        "quantity": "2,500 mg / 500 mg"
       },
       {
         "name": "L-Lysine & DL-Methionine",
         "quantity": "3,500 mg"
+      },
+      {
+        "name": "Vitamin C & Electrolytic Synergists",
+        "quantity": "1,500 mg"
       }
     ],
-    "dosage": "Broilers & Growers: 10-20 ml per 100 birds daily in drinking water.",
+    "dosage": "Chicks (Week 1–2): 5–10 ml per 100 birds in drinking water | Broilers, Growers & Layers: 10–20 ml per 100 birds daily for 5–7 days every month.",
     "diseases": [
-      "nutritional-deficiency-milk-drop"
+      "nutritional-deficiency-milk-drop",
+      "liver-dysfunction-toxin"
     ],
-    "mrp": "₹240 – ₹1,920 (Pack-wise MRP)",
+    "mrp": "₹240 – ₹1,920 (Pack-wise Price)",
     "storageInfo": "Store in a cool dark place. Use medicated water within 24 hours. Shelf Life: 24 Months."
   },
   {
@@ -1603,7 +1754,7 @@ export const PRODUCTS: SeedProduct[] = [
     "category": "Poultry Supplements",
     "subCategory": "Layer Calcium & Trace Mix",
     "summary": "Chelated Calcium (32%), Available Phosphorus & Trace Mineral Premix for Peak Egg Laying Persistency & Hard Eggshells.",
-    "description": "EGG-MAX LAYER MINERAL prevents thin-shelled, cracked, and soft-shell eggs in commercial layers and breeders while sustaining peak hen-day egg production across laying weeks.",
+    "description": "EGG-MAX LAYER MINERAL is a precision-formulated poultry layer & breeder mineral-vitamin premix containing 32% bio-available Calcium, 8% Phosphorus, Manganese, Zinc, Copper, and stabilized Vitamin D3. Eliminates shell-less, hairline-cracked eggs and cage-layer fatigue.",
     "targetAnimals": [
       "POULTRY"
     ],
@@ -1629,14 +1780,16 @@ export const PRODUCTS: SeedProduct[] = [
       "25 kg Bag": "₹3,600"
     },
     "benefits": [
-      "Strengthens eggshell thickness and drastically reduces cracked-egg losses",
-      "Maintains peak hen-day egg production and persistent lay curves",
-      "Prevents cage layer fatigue with bio-available Calcium & Vitamin D3",
-      "Enhances hatchability in poultry breeder flocks"
+      "Drastically cuts breakages, soft-shelled eggs, and hair-line cracks during handling & transit",
+      "Sustains peak hen-day egg production (%) well beyond 72+ weeks of laying cycle",
+      "Prevents cage layer fatigue, wing/keel bone brittleness, and calcium exhaustion",
+      "Chelated Manganese & Zinc build dense eggshell cuticle pores for clean grading",
+      "Enhances shell quality and embryonic skeletal viability in commercial breeder farms",
+      "Free-flowing dustless premix disperses uniformly in mash & crumble poultry feeds"
     ],
     "ingredients": [
       {
-        "name": "Bio-Available Calcium",
+        "name": "Bio-Available Calcium (Double Grade)",
         "quantity": "32.0%"
       },
       {
@@ -1644,15 +1797,20 @@ export const PRODUCTS: SeedProduct[] = [
         "quantity": "8.0%"
       },
       {
-        "name": "Chelated Mn, Zn, Cu & Vit D3",
-        "quantity": "Layer Premix Standard"
+        "name": "Chelated Manganese, Zinc & Copper",
+        "quantity": "4,500 mg / kg"
+      },
+      {
+        "name": "Stabilized Vitamin D3 & Vitamin E",
+        "quantity": "Layer Standard Blend"
       }
     ],
-    "dosage": "Mix 1 to 2 kg per 100 kg of finished layer mash feed continuously.",
+    "dosage": "Commercial Layers & Breeders: Mix uniformly 1 to 2 kg per 100 kg of finished poultry mash feed continuously throughout laying period.",
     "diseases": [
+      "bone-weakness-deficiency",
       "nutritional-deficiency-milk-drop"
     ],
-    "mrp": "₹195 – ₹3,600 (Pack-wise MRP)",
+    "mrp": "₹195 – ₹3,600 (Pack-wise Price)",
     "storageInfo": "Keep bag/bucket tightly sealed in a cool dry store room. Shelf Life: 24 Months."
   },
   {
@@ -1663,7 +1821,7 @@ export const PRODUCTS: SeedProduct[] = [
     "category": "Herbal Veterinary Products",
     "subCategory": "Herbal Immunity & Recovery",
     "summary": "Pure Standardized Ashwagandha, Tulsi, Giloy & Amla Herbal Oral Tonic for Natural Disease Resistance & Faster Convalescence.",
-    "description": "IMMUNO-HERB is a 100% residue-free herbal immunomodulator designed to protect dairy herds, goats, and poultry during weather fluctuations, viral outbreaks, and post-illness recovery.",
+    "description": "IMMUNO-HERB concentrates potent standardized extracts of Ashwagandha (Withania somnifera), Tulsi (Ocimum sanctum), Giloy (Tinospora cordifolia), and natural Amla Vitamin C. Protects livestock, poultry, and pets against viral/bacterial stress, seasonal chill, and post-illness weakness.",
     "targetAnimals": [
       "COW",
       "BUFFALO",
@@ -1694,10 +1852,12 @@ export const PRODUCTS: SeedProduct[] = [
       "5 Litre Can": "₹1,520"
     },
     "benefits": [
-      "Boosts natural cellular immunity against seasonal & viral infections",
-      "Reduces stress cortisol after calving, transport or vaccination",
-      "Accelerates recovery alongside antibiotics or fever therapy",
-      "100% herbal — zero antibiotic or chemical residue in milk"
+      "Stimulates macrophage & lymphocyte immune response to defend herds against seasonal diseases",
+      "Lowers stress cortisol spikes during vaccination, transport, calving, and monsoon weather shifts",
+      "Accelerates convalescence and restores normal appetite after viral fever, FMD, or lumpy skin stress",
+      "Enhances vaccine antibody titres when given 3 days before and after scheduled herd vaccination",
+      "Protects liver vitality alongside natural antioxidant Vitamin C from Amla extract",
+      "100% pure standardized botanicals — zero antibiotic, steroid, or chemical residue in milk"
     ],
     "ingredients": [
       {
@@ -1705,19 +1865,24 @@ export const PRODUCTS: SeedProduct[] = [
         "quantity": "2,500 mg"
       },
       {
-        "name": "Tulsi & Giloy Standardized Extracts",
-        "quantity": "3,000 mg"
+        "name": "Tulsi (Ocimum sanctum) Extract",
+        "quantity": "1,500 mg"
       },
       {
-        "name": "Amla Natural Vitamin C",
+        "name": "Giloy (Tinospora cordifolia) Stem Extract",
+        "quantity": "1,500 mg"
+      },
+      {
+        "name": "Amla (Emblica officinalis) Natural Vit. C",
         "quantity": "1,500 mg"
       }
     ],
-    "dosage": "Cattle & Buffalo: 50 ml daily | Goat & Sheep: 15 ml daily | Poultry: 15-20 ml per 100 birds.",
+    "dosage": "Cow & Buffalo: 50 ml daily orally | Calves, Sheep & Goat: 15–20 ml daily | Dogs & Cats: 5 ml daily | Poultry: 15–20 ml per 100 birds in drinking water.",
     "diseases": [
-      "liver-dysfunction-toxin"
+      "liver-dysfunction-toxin",
+      "nutritional-deficiency-milk-drop"
     ],
-    "mrp": "₹190 – ₹1,520 (Pack-wise MRP)",
+    "mrp": "₹190 – ₹1,520 (Pack-wise Price)",
     "storageInfo": "Store in a cool, dark place away from sunlight. Shelf Life: 24 Months."
   },
   {
@@ -1728,7 +1893,7 @@ export const PRODUCTS: SeedProduct[] = [
     "category": "Mineral Mixtures",
     "subCategory": "Hoof & Coat Supplements",
     "summary": "High-Concentration D-Biotin, Chelated Zinc-Methionine & Copper Granules for Stronger Hooves, Lameness Prevention & Glossy Coat.",
-    "description": "HOOF & COAT BIOTIN+ prevents sole ulcers, white line disease, and lameness in heavy high-yielding dairy cows and horses while promoting healthy hoof horn growth and glossy coat sheen.",
+    "description": "HOOF & COAT BIOTIN+ is a specialized keratin-repair granular supplement powered by high-strength pure D-Biotin, Amino-Acid Chelated Zinc-Methionine, Organic Copper, and MSM. Resolves hoof horn cracking, sole ulcers, digital dermatitis, and lameness on concrete dairy floors.",
     "targetAnimals": [
       "COW",
       "BUFFALO",
@@ -1757,30 +1922,38 @@ export const PRODUCTS: SeedProduct[] = [
       "5 kg Bucket": "₹2,550"
     },
     "benefits": [
-      "Strengthens hoof horn integrity & prevents lameness on concrete floors",
-      "Supports rapid recovery from FMD hoof damage & foot rot",
-      "Chelated Zinc & Biotin promote thick glossy skin coat and hair",
-      "Easy-mix palatable granules for dairy cattle and show horses"
+      "Hardens hoof horn keratin and prevents white-line disease, sole ulcers, and foot rot",
+      "Significantly accelerates recovery from painful FMD hoof lesions and lameness on concrete sheds",
+      "Zinc-Methionine & Organic Copper regenerate dull, flaky skin and promote lustrous hair coat",
+      "Reduces reproductive culling losses caused by painful chronic lameness in heavy dairy cows",
+      "Strengthens teat canal keratin plug simultaneously as natural bonus defense against mastitis",
+      "Highly palatable molasses-herb coated granules mix seamlessly in daily dairy & equine rations"
     ],
     "ingredients": [
       {
-        "name": "D-Biotin (Pure)",
-        "quantity": "20 mg / 10 g"
+        "name": "D-Biotin (Pure Pharmaceutical Grade)",
+        "quantity": "20 mg per 10 g"
       },
       {
         "name": "Zinc-Methionine Chelate",
         "quantity": "3,000 mg"
       },
       {
-        "name": "Organic Copper & DL-Methionine",
+        "name": "Organic Copper & Manganese Chelate",
         "quantity": "1,200 mg"
+      },
+      {
+        "name": "DL-Methionine & Methylsulfonylmethane (MSM)",
+        "quantity": "1,500 mg"
       }
     ],
-    "dosage": "Dairy Cows, Buffaloes & Horses: 10-20 g daily mixed in concentrate feed.",
+    "dosage": "Heavy Dairy Cows, Buffaloes & Horses: 10–20 g daily top-dressed on feed (double dose 30 g daily for acute hoof cracks/lameness) | Dogs & Calves: 5 g daily.",
     "diseases": [
-      "nutritional-deficiency-milk-drop"
+      "bone-weakness-deficiency",
+      "ticks-mites-fmd-wounds",
+      "mastitis-udder-inflammation"
     ],
-    "mrp": "₹310 – ₹2,550 (Pack-wise MRP)",
+    "mrp": "₹310 – ₹2,550 (Pack-wise Price)",
     "storageInfo": "Keep container tightly closed in a cool, dry place. Shelf Life: 24 Months."
   }
 ];
