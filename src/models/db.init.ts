@@ -335,9 +335,9 @@ export const initNeonDatabase = async (): Promise<void> => {
       console.log(`✅ Seeded ${DEALERS.length} dealers to Neon PostgreSQL!`);
     }
 
-    // Check blogs seeding
+    // Check blogs seeding (sync any new veterinary knowledge articles cleanly)
     const blogCountRes = await client.query('SELECT COUNT(*) FROM blogs');
-    if (parseInt(blogCountRes.rows[0].count, 10) === 0) {
+    if (parseInt(blogCountRes.rows[0].count, 10) < BLOGS.length) {
       for (const blog of BLOGS) {
         await client.query(`
           INSERT INTO blogs (id, title, slug, excerpt, content, cover_image, category, date)

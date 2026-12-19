@@ -2033,6 +2033,16 @@ export const BLOGS: SeedBlog[] = [
     coverImage: '/images/animals/buffalo.png',
     category: 'Heat Stress & Summer Care',
     date: '2026-08-09'
+  },
+  {
+    id: 'blog-6',
+    title: 'Protecting Liver Vitality & Recovery During Deworming with ANIMEX LIV',
+    slug: 'protecting-liver-vitality-animex-liv',
+    excerpt: 'Mycotoxins, liver flukes, and strong antibiotic courses stress livestock hepatic metabolism. Learn how Silymarin & Bhumi Amla restore appetite and yield.',
+    content: 'Liver dysfunction slows protein synthesis, reduces feed conversion, and triggers unexplained milk decline. Co-administering ANIMEX LIV with Silymarin, Phyllanthus niruri, Kalmegh, and Choline regenerates hepatocytes and improves digestion after deworming and illness.',
+    coverImage: '/images/animex-liv.jpg',
+    category: 'Liver & Metabolism',
+    date: '2026-08-12'
   }
 ];
 
