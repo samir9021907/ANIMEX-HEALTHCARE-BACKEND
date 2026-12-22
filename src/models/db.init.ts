@@ -149,7 +149,7 @@ export const initNeonDatabase = async (): Promise<void> => {
        ON CONFLICT (id) DO NOTHING;`
     );
 
-    // 8. Portal Users Table (Real Auth & Role-Based Tab Access)
+    // 8. Portal Users Table (Real Auth & Role-Based Access)
     await client.query(`
       CREATE TABLE IF NOT EXISTS portal_users (
         id VARCHAR(60) PRIMARY KEY,
@@ -157,7 +157,7 @@ export const initNeonDatabase = async (): Promise<void> => {
         email VARCHAR(150) UNIQUE NOT NULL,
         phone VARCHAR(30) DEFAULT '',
         password_hash TEXT NOT NULL,
-        role VARCHAR(100) NOT NULL DEFAULT 'Portal Staff',
+        role VARCHAR(100) NOT NULL DEFAULT 'ADMIN',
         allowed_tabs TEXT[] NOT NULL DEFAULT ARRAY['overview'],
         is_owner BOOLEAN NOT NULL DEFAULT false,
         active BOOLEAN NOT NULL DEFAULT true,
@@ -178,13 +178,13 @@ export const initNeonDatabase = async (): Promise<void> => {
           'admin@animexhealth.com',
           '8999323908',
           defaultPassHash,
-          'Owner Enterprise',
+          'ADMIN',
           ['ALL'],
           true,
           true,
         ]
       );
-      console.log('✅ Seeded default Owner account in Neon PostgreSQL!');
+      console.log('✅ Seeded default ADMIN account in Neon PostgreSQL!');
     }
 
     // 9. Product Reviews & Ratings Table
@@ -251,10 +251,31 @@ export const initNeonDatabase = async (): Promise<void> => {
         phone VARCHAR(30) UNIQUE NOT NULL,
         email VARCHAR(150) DEFAULT '',
         district VARCHAR(120) DEFAULT '',
-        role VARCHAR(80) NOT NULL DEFAULT 'Farmer / Dairy Owner',
+        role VARCHAR(80) NOT NULL DEFAULT 'CUSTOMER',
         password_hash TEXT NOT NULL,
         avatar_url TEXT DEFAULT '',
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+      );
+    `);
+
+    // 13. Orders Table (Customer & Admin Orders)
+    await client.query(`
+      CREATE TABLE IF NOT EXISTS orders (
+        id VARCHAR(80) PRIMARY KEY,
+        order_no VARCHAR(80) NOT NULL,
+        customer_id VARCHAR(80) NOT NULL,
+        customer_name VARCHAR(150) NOT NULL,
+        customer_phone VARCHAR(30) DEFAULT '',
+        customer_email VARCHAR(150) DEFAULT '',
+        shipping_address TEXT DEFAULT '',
+        district VARCHAR(120) DEFAULT '',
+        state VARCHAR(120) DEFAULT '',
+        items JSONB NOT NULL DEFAULT '[]'::jsonb,
+        total_amount DOUBLE PRECISION NOT NULL DEFAULT 0,
+        notes TEXT DEFAULT '',
+        status VARCHAR(40) NOT NULL DEFAULT 'PENDING',
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
       );
     `);
 

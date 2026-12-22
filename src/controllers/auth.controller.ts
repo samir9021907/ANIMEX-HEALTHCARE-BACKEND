@@ -1,9 +1,25 @@
 import { Response, NextFunction } from 'express';
 import authService from '../services/auth.service';
+import customerAuthService from '../services/customer-auth.service';
 import { AuthenticatedRequest } from '../middlewares/auth.middleware';
 import { successResponse } from '../utils/response.util';
 
 export class AuthController {
+  register = async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
+    try {
+      // Public sign-up always assigns the default CUSTOMER role
+      const result = await customerAuthService.register(req.body || {});
+      return res.status(201).json({
+        success: true,
+        message: 'Account created successfully.',
+        token: result.token,
+        user: result.user,
+      });
+    } catch (error) {
+      next(error);
+    }
+  };
+
   login = async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
     try {
       const result = await authService.login(req.body);

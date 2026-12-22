@@ -3,6 +3,8 @@ import { generateToken } from '../utils/jwt.util';
 import { AppError } from '../utils/app-error.util';
 import { hashPassword, verifyPassword } from '../utils/password.util';
 import { getLocalCollection, setLocalCollection } from '../utils/local-store.util';
+import { UserRole, normalizeUserRole, getPermissionsForRole } from '../utils/rbac.util';
+import customerAuthService from './customer-auth.service';
 
 export interface StoredPortalUser {
   id: string;
@@ -10,14 +12,16 @@ export interface StoredPortalUser {
   email: string;
   phone: string;
   passwordHash: string;
-  role: string;
+  role: UserRole;
   allowedTabs: string[];
   isOwner: boolean;
   active: boolean;
   createdAt: string;
 }
 
-export type SafePortalUser = Omit<StoredPortalUser, 'passwordHash'>;
+export type SafePortalUser = Omit<StoredPortalUser, 'passwordHash'> & {
+  permissions: string[];
+};
 
 const USERS_STORE_KEY = 'portal_users';
 
@@ -28,7 +32,7 @@ const getDefaultSeedUsers = (): StoredPortalUser[] => [
     email: 'admin@animexhealth.com',
     phone: '8999323908',
     passwordHash: hashPassword(process.env.DEFAULT_ADMIN_PASSWORD || 'admin123'),
-    role: 'Owner Enterprise',
+    role: 'ADMIN',
     allowedTabs: ['ALL'],
     isOwner: true,
     active: true,
@@ -36,17 +40,26 @@ const getDefaultSeedUsers = (): StoredPortalUser[] => [
   },
 ];
 
-const sanitizeUser = (u: StoredPortalUser): SafePortalUser => ({
-  id: u.id,
-  name: u.name,
-  email: u.email,
-  phone: u.phone || '',
-  role: u.role,
-  allowedTabs: Array.isArray(u.allowedTabs) ? u.allowedTabs : ['overview'],
-  isOwner: Boolean(u.isOwner),
-  active: Boolean(u.active),
-  createdAt: u.createdAt,
-});
+const sanitizeUser = (u: StoredPortalUser): SafePortalUser => {
+  const role = normalizeUserRole(u.role);
+  return {
+    id: u.id,
+    name: u.name,
+    email: u.email,
+    phone: u.phone || '',
+    role,
+    permissions: getPermissionsForRole(role),
+    allowedTabs:
+      role === 'ADMIN'
+        ? Array.isArray(u.allowedTabs)
+          ? u.allowedTabs
+          : ['ALL']
+        : [],
+    isOwner: Boolean(u.isOwner),
+    active: Boolean(u.active),
+    createdAt: u.createdAt,
+  };
+};
 
 const mapRow = (r: any): StoredPortalUser => ({
   id: r.id,
@@ -54,7 +67,7 @@ const mapRow = (r: any): StoredPortalUser => ({
   email: r.email,
   phone: r.phone || '',
   passwordHash: r.password_hash,
-  role: r.role,
+  role: normalizeUserRole(r.role),
   allowedTabs: Array.isArray(r.allowed_tabs) ? r.allowed_tabs : ['overview'],
   isOwner: Boolean(r.is_owner),
   active: Boolean(r.active),
@@ -109,7 +122,12 @@ export class AuthService {
       return emailMatch || nameMatch || phoneMatch || ownerAliasMatch;
     });
 
-    if (!matched || !verifyPassword(password, matched.passwordHash)) {
+    if (!matched) {
+      // Fallback to customer accounts so any customer who signs in receives role 'CUSTOMER'
+      return customerAuthService.login(payload);
+    }
+
+    if (!verifyPassword(password, matched.passwordHash)) {
       throw new AppError('Invalid credentials or access disabled. Please contact Portal Administrator.', 401);
     }
 
@@ -124,8 +142,10 @@ export class AuthService {
       email: safeUser.email,
       phone: safeUser.phone,
       role: safeUser.role,
+      permissions: safeUser.permissions,
       isOwner: safeUser.isOwner,
       allowedTabs: safeUser.allowedTabs,
+      accountType: safeUser.role,
     });
 
     return { token, user: safeUser };
@@ -157,10 +177,13 @@ export class AuthService {
     const email = String(data.email || '').trim().toLowerCase();
     const phone = normalizePhone(data.phone || (/\d{10}/.test(email) ? email : ''));
     const password = String(data.password || '').trim();
-    const role = String(data.role || 'Portal Staff').trim();
-    const allowedTabs = Array.isArray(data.allowedTabs) && data.allowedTabs.length > 0
-      ? data.allowedTabs
-      : ['overview', 'quotations'];
+    const role = normalizeUserRole(data.role || 'ADMIN');
+    const allowedTabs =
+      role === 'CUSTOMER'
+        ? []
+        : Array.isArray(data.allowedTabs) && data.allowedTabs.length > 0
+        ? data.allowedTabs
+        : ['ALL'];
 
     if (!name || !email || password.length < 4) {
       throw new AppError('Name, Email/Username, and Password (min 4 characters) are required.', 400);
@@ -223,13 +246,16 @@ export class AuthService {
       throw new AppError('Master Owner account cannot be disabled.', 400);
     }
 
+    const nextRole = data.role !== undefined ? normalizeUserRole(data.role) : normalizeUserRole(target.role);
     const updated: StoredPortalUser = {
       ...target,
       name: data.name !== undefined ? String(data.name).trim() || target.name : target.name,
       phone: data.phone !== undefined ? normalizePhone(data.phone) : target.phone,
-      role: data.role !== undefined ? String(data.role).trim() || target.role : target.role,
+      role: nextRole,
       allowedTabs:
-        Array.isArray(data.allowedTabs) && data.allowedTabs.length > 0
+        nextRole === 'CUSTOMER'
+          ? []
+          : Array.isArray(data.allowedTabs) && data.allowedTabs.length > 0
           ? data.allowedTabs
           : target.allowedTabs,
       active: typeof data.active === 'boolean' ? data.active : target.active,

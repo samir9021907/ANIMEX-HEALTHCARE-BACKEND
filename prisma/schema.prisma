@@ -8,11 +8,21 @@ generator client {
 }
 
 enum RoleType {
-  SUPER_ADMIN
   ADMIN
+  CUSTOMER
+  SUPER_ADMIN
   CONTENT_MANAGER
   DEALER
   USER
+}
+
+enum OrderStatus {
+  PENDING
+  CONFIRMED
+  PROCESSING
+  SHIPPED
+  DELIVERED
+  CANCELLED
 }
 
 enum AnimalType {
@@ -255,4 +265,22 @@ model Setting {
   key       String   @unique
   value     String
   group     String   @default("general")
+}
+
+model Order {
+  id              String      @id @default(uuid())
+  orderNo         String      @unique
+  customerId      String
+  customerName    String
+  customerPhone   String?
+  customerEmail   String?
+  shippingAddress String?
+  district        String?
+  state           String?
+  items           Json
+  totalAmount     Float       @default(0)
+  notes           String?
+  status          OrderStatus @default(PENDING)
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
 }
