@@ -3,6 +3,7 @@ import { generateToken } from '../utils/jwt.util';
 import { AppError } from '../utils/app-error.util';
 import { hashPassword, verifyPassword } from '../utils/password.util';
 import { getLocalCollection, setLocalCollection } from '../utils/local-store.util';
+import { UserRole, getPermissionsForRole } from '../utils/rbac.util';
 
 export interface StoredCustomerUser {
   id: string;
@@ -10,13 +11,15 @@ export interface StoredCustomerUser {
   phone: string;
   email: string;
   district: string;
-  role: string;
+  role: UserRole;
   passwordHash: string;
   avatarUrl: string;
   createdAt: string;
 }
 
-export type SafeCustomerUser = Omit<StoredCustomerUser, 'passwordHash'>;
+export type SafeCustomerUser = Omit<StoredCustomerUser, 'passwordHash'> & {
+  permissions: string[];
+};
 
 const CUSTOMER_STORE_KEY = 'customer_users';
 
@@ -33,7 +36,8 @@ const sanitizeCustomer = (u: StoredCustomerUser): SafeCustomerUser => ({
   phone: u.phone,
   email: u.email || '',
   district: u.district || '',
-  role: u.role || 'Farmer / Dairy Owner',
+  role: 'CUSTOMER',
+  permissions: getPermissionsForRole('CUSTOMER'),
   avatarUrl: u.avatarUrl || '',
   createdAt: u.createdAt,
 });
@@ -44,7 +48,7 @@ const mapRow = (r: any): StoredCustomerUser => ({
   phone: r.phone,
   email: r.email || '',
   district: r.district || '',
-  role: r.role || 'Farmer / Dairy Owner',
+  role: 'CUSTOMER',
   passwordHash: r.password_hash,
   avatarUrl: r.avatar_url || '',
   createdAt: r.created_at ? new Date(r.created_at).toISOString().split('T')[0] : '',
@@ -56,7 +60,8 @@ const issueCustomerToken = (user: SafeCustomerUser): string => {
     name: user.fullName,
     email: user.email,
     phone: user.phone,
-    role: user.role,
+    role: 'CUSTOMER',
+    permissions: getPermissionsForRole('CUSTOMER'),
     isOwner: false,
     allowedTabs: [],
     accountType: 'CUSTOMER',
@@ -92,7 +97,7 @@ class CustomerAuthService {
     const phone = normalizePhone(payload.phone || '');
     const email = String(payload.email || '').trim().toLowerCase();
     const district = String(payload.district || '').trim();
-    const role = String(payload.role || 'Farmer / Dairy Owner').trim();
+    const role: UserRole = 'CUSTOMER';
     const password = String(payload.password || '').trim();
     const avatarUrl = String(payload.avatarUrl || '').trim();
 
@@ -210,7 +215,7 @@ class CustomerAuthService {
       fullName: incomingName !== undefined ? String(incomingName).trim() || target.fullName : target.fullName,
       email: data.email !== undefined ? String(data.email).trim().toLowerCase() : target.email,
       district: data.district !== undefined ? String(data.district).trim() : target.district,
-      role: data.role !== undefined ? String(data.role).trim() || target.role : target.role,
+      role: 'CUSTOMER',
       avatarUrl: data.avatarUrl !== undefined ? String(data.avatarUrl).trim() : target.avatarUrl,
     };
 
