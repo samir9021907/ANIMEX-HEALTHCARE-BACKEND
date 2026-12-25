@@ -209,35 +209,35 @@ export const CATEGORIES = [
     name: 'Rumen & Gut Health',
     slug: 'rumen-gut-health',
     icon: 'ShieldCheck',
-    subCategories: ['Digestive & Rumenotoric Liquid', 'Probiotic & Digestive Bolus']
+    subCategories: ['Digestive & Rumenotoric Liquid', 'Probiotic & Digestive Bolus', 'Live Yeast & Rumen Buffer']
   },
   {
     id: 'cat-3',
     name: 'Liver Tonics',
     slug: 'liver-tonics',
     icon: 'Activity',
-    subCategories: ['Herbal Liver Tonic']
+    subCategories: ['Herbal Liver Tonic', 'Mycotoxin & Feed Shield']
   },
   {
     id: 'cat-4',
     name: 'Mineral Mixtures',
     slug: 'mineral-mixtures',
     icon: 'Sparkles',
-    subCategories: ['Chelated Mineral Powder', 'Hoof & Coat Supplements']
+    subCategories: ['Chelated Mineral Powder', 'Hoof & Coat Supplements', 'Bypass Fat & Energy Granules']
   },
   {
     id: 'cat-5',
     name: 'Uterine & Fertility Boosters',
     slug: 'uterine-fertility',
     icon: 'Heart',
-    subCategories: ['Uterine Cleanser & Restorative', 'Heat Induction & Fertility']
+    subCategories: ['Uterine Cleanser & Restorative', 'Heat Induction & Fertility', 'Retention of Placenta & Prolapse']
   },
   {
     id: 'cat-6',
     name: 'Udder & Mastitis Care',
     slug: 'udder-mastitis-care',
     icon: 'ShieldCheck',
-    subCategories: ['Udder Immunity & Vitamin H']
+    subCategories: ['Udder Immunity & Vitamin H', 'Mastitis Somatic Cell Bolus']
   },
   {
     id: 'cat-7',
@@ -265,7 +265,7 @@ export const CATEGORIES = [
     name: 'Metabolic & Energy Boosters',
     slug: 'metabolic-energy-boosters',
     icon: 'Activity',
-    subCategories: ['Oral Ketosis & Glucose Booster']
+    subCategories: ['Oral Ketosis & Glucose Booster', 'Phosphorus & Hemoglobin Tonic']
   },
   {
     id: 'cat-11',
@@ -286,7 +286,7 @@ export const CATEGORIES = [
     name: 'Herbal Veterinary Products',
     slug: 'herbal-products',
     icon: 'Leaf',
-    subCategories: ['Herbal Immunity & Recovery']
+    subCategories: ['Herbal Immunity & Recovery', 'Herbal Galactagogue & Milk Let-Down']
   }
 ];
 
@@ -1955,6 +1955,640 @@ export const PRODUCTS: SeedProduct[] = [
     ],
     "mrp": "₹310 – ₹2,550 (Pack-wise Price)",
     "storageInfo": "Keep container tightly closed in a cool, dry place. Shelf Life: 24 Months."
+  },
+  {
+    "id": "prod-23",
+    "title": "MASTI-SHIELD BOLUS (Udder Immunity & Somatic Cell Bolus)",
+    "slug": "masti-shield-bolus",
+    "sku": "AMX-MAST-23",
+    "category": "Udder & Mastitis Care",
+    "subCategory": "Mastitis Somatic Cell Bolus",
+    "summary": "Trisodium Citrate, Potassium Iodide, Serratiopeptidase & Vitamin E-Selenium Bolus for Subclinical Mastitis & Udder Swelling.",
+    "description": "MASTI-SHIELD BOLUS is a specialized oral intramammary defense bolus combining Trisodium Citrate (restores milk pH & citrate balance), Potassium Iodide (clears udder fibrosis), Serratiopeptidase enzymes, Vitamin E, and Organic Selenium. Rapidly reduces high Somatic Cell Count (SCC), udder inflammation, and flaky/watery milk.",
+    "targetAnimals": [
+      "COW",
+      "BUFFALO",
+      "GOAT"
+    ],
+    "isFeatured": true,
+    "isBestSeller": false,
+    "image": "/images/animex-masti-shield.jpg",
+    "images": [
+      "/images/animex-masti-shield.jpg",
+      "/images/angles/masti-shield-bolus-side.jpg",
+      "/images/angles/masti-shield-bolus-angle34.jpg",
+      "/images/angles/masti-shield-bolus-top.jpg",
+      "/images/angles/masti-shield-bolus-back.jpg"
+    ],
+    "videoUrl": "/videos/dairy-cow-nutrition.mp4",
+    "variants": [
+      "4 Bolus Strip",
+      "20 Bolus Pack",
+      "40 Bolus Box"
+    ],
+    "variantMrps": {
+      "4 Bolus Strip": "₹165",
+      "20 Bolus Pack": "₹760",
+      "40 Bolus Box": "₹1,450"
+    },
+    "benefits": [
+      "Restores optimal citrate level inside mammary gland to clear blood clots, flakes, and watery milk",
+      "Significantly lowers Somatic Cell Count (SCC) in subclinical and post-antibiotic mastitis recovery",
+      "Serratiopeptidase fibrinolytic enzymes resolve acute udder hardness, edema, and fibrotic quarters",
+      "Vitamin E & Organic Selenium boost neutrophil engulfment of mastitis bacteria inside the udder",
+      "Zero milk withdrawal or antibiotic residue — completely safe alongside routine lactating diets",
+      "Convenient silver foil 4-bolus strip keeps active citrates and vitamins moisture-free cleanly"
+    ],
+    "ingredients": [
+      {
+        "name": "Trisodium Citrate (Milk pH Restorer)",
+        "quantity": "1,500 mg"
+      },
+      {
+        "name": "Potassium Iodide & Chelated Zinc",
+        "quantity": "120 mg / 350 mg"
+      },
+      {
+        "name": "Serratiopeptidase Enzyme Complex",
+        "quantity": "50 mg"
+      },
+      {
+        "name": "Vitamin E, Organic Selenium & Biotin",
+        "quantity": "500 IU / 5 mg"
+      }
+    ],
+    "dosage": "Dairy Cow & Buffalo: 2 Bolus twice daily orally with jaggery for 5 days (or alongside veterinary mastitis therapy) | Goats: 1 Bolus daily for 5 days.",
+    "diseases": [
+      "mastitis-udder-inflammation",
+      "nutritional-deficiency-milk-drop"
+    ],
+    "mrp": "₹165 – ₹1,450 (Pack-wise Price)",
+    "storageInfo": "Store blister pack in a cool, dry place below 25°C. Shelf Life: 24 Months."
+  },
+  {
+    "id": "prod-24",
+    "title": "MILK-LET GOLD (Herbal Galactagogue & Peak Milk Enhancer)",
+    "slug": "milk-let-drop-tonic",
+    "sku": "AMX-MLKL-24",
+    "category": "Herbal Veterinary Products",
+    "subCategory": "Herbal Galactagogue & Milk Let-Down",
+    "summary": "Pure Standardized Shatavari, Jivanti, Leptadenia & Ashwagandha Liquid Galactagogue for Natural Milk Let-Down & Peak Lactation.",
+    "description": "MILK-LET GOLD delivers high-strength herbal phyto-galactagogues Shatavari (Asparagus racemosus), Jivanti (Leptadenia reticulata), Methi, and Ashwagandha in a palatable liquid base. Stimulates oxytocin-free natural milk let-down and sustains peak milk output across cattle, buffaloes, and dairy goats.",
+    "targetAnimals": [
+      "COW",
+      "BUFFALO",
+      "GOAT",
+      "SHEEP"
+    ],
+    "isFeatured": true,
+    "isBestSeller": true,
+    "image": "/images/animex-milk-let.jpg",
+    "images": [
+      "/images/animex-milk-let.jpg",
+      "/images/angles/milk-let-drop-tonic-side.jpg",
+      "/images/angles/milk-let-drop-tonic-angle34.jpg",
+      "/images/angles/milk-let-drop-tonic-top.jpg",
+      "/images/angles/milk-let-drop-tonic-back.jpg"
+    ],
+    "videoUrl": "/videos/dairy-cow-nutrition.mp4",
+    "variants": [
+      "500 ml Bottle",
+      "1 Litre Bottle",
+      "5 Litre Can"
+    ],
+    "variantMrps": {
+      "500 ml Bottle": "₹215",
+      "1 Litre Bottle": "₹395",
+      "5 Litre Can": "₹1,750"
+    },
+    "benefits": [
+      "Naturally stimulates mammary alveolar secretion for smooth milk let-down without hormone injections",
+      "Recovers sudden milk drop triggered by calf loss, weaning stress, transport, or harsh weather",
+      "Jivanti & Shatavari support healthy udder blood circulation and sustained 300-day lactation curves",
+      "Helps boost milk fat and total solid output safely when fed alongside balanced cattle rations",
+      "Calms anxious first-calf heifers during initial milking training without chemical sedatives",
+      "100% pure standardized botanicals — completely safe in pregnant and lactating dairy herds"
+    ],
+    "ingredients": [
+      {
+        "name": "Shatavari (Asparagus racemosus) Extract",
+        "quantity": "3,000 mg"
+      },
+      {
+        "name": "Jivanti (Leptadenia reticulata)",
+        "quantity": "2,500 mg"
+      },
+      {
+        "name": "Ashwagandha & Trigonella (Methi)",
+        "quantity": "1,800 mg"
+      },
+      {
+        "name": "Bhumiamla & Bio-Herbal Carrier Base",
+        "quantity": "q.s."
+      }
+    ],
+    "dosage": "Cow & Buffalo: 50 ml twice daily orally mixed in feed or water for 10–15 days monthly | Goats & Sheep: 15–20 ml daily.",
+    "diseases": [
+      "nutritional-deficiency-milk-drop",
+      "mastitis-udder-inflammation"
+    ],
+    "mrp": "₹215 – ₹1,750 (Pack-wise Price)",
+    "storageInfo": "Shake bottle well before pouring. Store in a cool place away from direct sunlight. Shelf Life: 24 Months."
+  },
+  {
+    "id": "prod-25",
+    "title": "PHOS-TONE ORAL (Phosphorus + Methylcobalamin Metabolic Liquid)",
+    "slug": "phos-tone-oral",
+    "sku": "AMX-PHOS-25",
+    "category": "Metabolic & Energy Boosters",
+    "subCategory": "Phosphorus & Hemoglobin Tonic",
+    "summary": "Highly Bio-Available Sodium Acid Phosphate, Vitamin B12, Zinc & Cobalt Metabolic Liquid for Pica, Infertility & Post-Calving Weakness.",
+    "description": "PHOS-TONE ORAL provides rapidly absorbable organic phosphorus combined with Methylcobalamin (Vit. B12), Chelated Zinc, and Cobalt. Quickly resolves chronic pica (licking mud/walls), red-water recovery weakness, delayed heat cycles, and muscular fatigue in dairy animals and horses.",
+    "targetAnimals": [
+      "COW",
+      "BUFFALO",
+      "HORSE",
+      "GOAT",
+      "SHEEP"
+    ],
+    "isFeatured": false,
+    "isBestSeller": false,
+    "image": "/images/animex-phos-tone.jpg",
+    "images": [
+      "/images/animex-phos-tone.jpg",
+      "/images/angles/phos-tone-oral-side.jpg",
+      "/images/angles/phos-tone-oral-angle34.jpg",
+      "/images/angles/phos-tone-oral-top.jpg",
+      "/images/angles/phos-tone-oral-back.jpg"
+    ],
+    "videoUrl": "/videos/liquid-formulation-assay.mp4",
+    "variants": [
+      "500 ml Bottle",
+      "1 Litre Bottle",
+      "5 Litre Can"
+    ],
+    "variantMrps": {
+      "500 ml Bottle": "₹265",
+      "1 Litre Bottle": "₹490",
+      "5 Litre Can": "₹2,150"
+    },
+    "benefits": [
+      "Replenishes depleted plasma phosphorus rapidly to stop pica (soil, bone & plastic eating)",
+      "Supports ovarian energy ATP synthesis to trigger timely estrus heat and healthy conception",
+      "Essential oral support during post-babesiosis / red-water hemoglobinuria recovery",
+      "Vitamin B12 & Cobalt optimize propionate energy metabolism and red blood cell regeneration",
+      "Non-irritating oral formulation avoids injection abscesses while matching clinical efficacy",
+      "Ergonomic easy-pour handle bottle allows quick field dosing across large dairy herds"
+    ],
+    "ingredients": [
+      {
+        "name": "Bio-Available Phosphorus Complex",
+        "quantity": "15,000 mg"
+      },
+      {
+        "name": "Methylcobalamin (Vitamin B12)",
+        "quantity": "1,000 mcg"
+      },
+      {
+        "name": "Chelated Zinc & Elemental Cobalt",
+        "quantity": "800 mg / 100 mg"
+      },
+      {
+        "name": "Energy Co-Factor Base",
+        "quantity": "q.s."
+      }
+    ],
+    "dosage": "Cattle, Buffalo & Horse: 50–100 ml daily orally for 7–10 days | Calves, Sheep & Goat: 20–30 ml daily.",
+    "diseases": [
+      "bone-weakness-deficiency",
+      "infertility-anestrus",
+      "milk-fever-hypocalcemia"
+    ],
+    "mrp": "₹265 – ₹2,150 (Pack-wise Price)",
+    "storageInfo": "Store in a cool, dry place below 25°C. Keep cap tightly closed. Shelf Life: 24 Months."
+  },
+  {
+    "id": "prod-26",
+    "title": "YEAST-PLUS RUMEN POWDER (Live Yeast Culture + MOS + Buffers)",
+    "slug": "yeast-plus-rumen-powder",
+    "sku": "AMX-YEST-26",
+    "category": "Rumen & Gut Health",
+    "subCategory": "Live Yeast & Rumen Buffer",
+    "summary": "High-Potency Saccharomyces cerevisiae (10B CFU), MOS Prebiotics, Digestive Enzymes & Bio-Buffers for High-Yield Dairy Rumen Stability.",
+    "description": "YEAST-PLUS RUMEN POWDER combines thermo-stable live Saccharomyces cerevisiae yeast culture (10 Billion CFU), Mannan Oligosaccharides (MOS), Aspergillus digestive enzymes, and balanced buffers. Maximizes dry matter intake (DMI), fiber digestion, and rumen pH stability in high-grain dairy diets.",
+    "targetAnimals": [
+      "COW",
+      "BUFFALO",
+      "GOAT",
+      "SHEEP"
+    ],
+    "isFeatured": false,
+    "isBestSeller": false,
+    "image": "/images/animex-yeast-plus.jpg",
+    "images": [
+      "/images/animex-yeast-plus.jpg",
+      "/images/angles/yeast-plus-rumen-powder-side.jpg",
+      "/images/angles/yeast-plus-rumen-powder-angle34.jpg",
+      "/images/angles/yeast-plus-rumen-powder-top.jpg",
+      "/images/angles/yeast-plus-rumen-powder-back.jpg"
+    ],
+    "videoUrl": "/videos/dairy-cow-nutrition.mp4",
+    "variants": [
+      "500 g Jar",
+      "1 kg Jar",
+      "5 kg Bucket"
+    ],
+    "variantMrps": {
+      "500 g Jar": "₹225",
+      "1 kg Jar": "₹420",
+      "5 kg Bucket": "₹1,880"
+    },
+    "benefits": [
+      "Scavenges excess oxygen inside rumen to multiply cellulolytic fiber-digesting microflora",
+      "Prevents Sub-Acute Ruminal Acidosis (SARA), loose dung, and laminitis on concentrate feeds",
+      "MOS prebiotics bind harmful gut pathogens and reinforce intestinal mucosal barrier",
+      "Boosts dry matter intake cleanly by 8–12% during early lactation peak and summer months",
+      "Enhances acetate-to-propionate volatile fatty acid ratio to lift milk fat % and SNF",
+      "Free-flowing dustless powder blends effortlessly into TMR and farm feed concentrates"
+    ],
+    "ingredients": [
+      {
+        "name": "Saccharomyces cerevisiae (Live Yeast)",
+        "quantity": "10 Billion CFU"
+      },
+      {
+        "name": "Mannan Oligosaccharides (MOS Prebiotic)",
+        "quantity": "2,500 mg"
+      },
+      {
+        "name": "Rumen pH Buffers & Niacin",
+        "quantity": "Fortified Base"
+      },
+      {
+        "name": "Cellulase & Amylase Enzyme Matrix",
+        "quantity": "Standardized"
+      }
+    ],
+    "dosage": "Cow & Buffalo: 25–50 g daily mixed in daily ration | Calves, Goats & Sheep: 10–15 g daily | Bulk TMR Mix: 1–2 kg per ton of feed.",
+    "diseases": [
+      "poor-digestion-bloating",
+      "nutritional-deficiency-milk-drop"
+    ],
+    "mrp": "₹225 – ₹1,880 (Pack-wise Price)",
+    "storageInfo": "Seal jar tightly after use to preserve live yeast viability. Store cool & dry. Shelf Life: 24 Months."
+  },
+  {
+    "id": "prod-27",
+    "title": "TOXIN-BIND ULTRA (Mycotoxin & Hepatic Feed Shield)",
+    "slug": "toxin-bind-ultra",
+    "sku": "AMX-TOXN-27",
+    "category": "Liver Tonics",
+    "subCategory": "Mycotoxin & Feed Shield",
+    "summary": "Broad-Spectrum HSCAS Aluminosilicates (65%), MOS Prebiotics, Activated Charcoal & Herbal Hepatoprotectives Feed Toxin Binder.",
+    "description": "TOXIN-BIND ULTRA protects dairy cattle, buffaloes, and poultry against deadly Aflatoxin, Ochratoxin, T-2 toxin, and Zearalenone contamination in stored maize, cottonseed cake, and silage. Selectively binds polar & non-polar mycotoxins without locking away vital vitamins or trace minerals.",
+    "targetAnimals": [
+      "COW",
+      "BUFFALO",
+      "POULTRY",
+      "GOAT",
+      "SHEEP",
+      "PIG"
+    ],
+    "isFeatured": false,
+    "isBestSeller": false,
+    "image": "/images/animex-toxin-bind.jpg",
+    "images": [
+      "/images/animex-toxin-bind.jpg",
+      "/images/angles/toxin-bind-ultra-side.jpg",
+      "/images/angles/toxin-bind-ultra-angle34.jpg",
+      "/images/angles/toxin-bind-ultra-top.jpg",
+      "/images/angles/toxin-bind-ultra-back.jpg"
+    ],
+    "videoUrl": "/videos/quality-control-lab.mp4",
+    "variants": [
+      "1 kg Pack",
+      "5 kg Bucket",
+      "25 kg Bag"
+    ],
+    "variantMrps": {
+      "1 kg Pack": "₹195",
+      "5 kg Bucket": "₹880",
+      "25 kg Bag": "₹3,950"
+    },
+    "benefits": [
+      "Irreversibly adsorbs Aflatoxin B1, Ochratoxin, and Trichothecenes inside gastrointestinal tract",
+      "Prevents unexplained milk yield slump, silent heat, and fatty liver caused by fungal feed spores",
+      "Selectively traps mycotoxins while sparing bio-available vitamins, amino acids, and minerals",
+      "MOS cell-wall glucans trap E. coli & Salmonella and stimulate vaccine immune titres",
+      "Herbal hepatoprotectives aid bile detoxification and restore bright feed intake cleanly",
+      "Essential year-round safeguard for monsoon silage, damp bhusa, and compounded pellet feeds"
+    ],
+    "ingredients": [
+      {
+        "name": "Hydrated Sodium Calcium Aluminosilicate (HSCAS)",
+        "quantity": "65.0%"
+      },
+      {
+        "name": "MOS Yeast Cell Wall & Organic Acids",
+        "quantity": "15.0%"
+      },
+      {
+        "name": "Medicinal Activated Carbon & Oxine Complex",
+        "quantity": "10.0%"
+      },
+      {
+        "name": "Standardized Herbal Hepatoprotectives",
+        "quantity": "10.0%"
+      }
+    ],
+    "dosage": "Cattle & Buffalo: 50–100 g per animal daily mixed in feed | Goats & Sheep: 15–20 g daily | Poultry & Swine Feed: 1–2 kg per ton of complete feed.",
+    "diseases": [
+      "liver-dysfunction-toxin",
+      "poor-digestion-bloating",
+      "infertility-anestrus"
+    ],
+    "mrp": "₹195 – ₹3,950 (Pack-wise Price)",
+    "storageInfo": "Store in a dry warehouse away from moisture. Seal bucket/bag tightly. Shelf Life: 24 Months."
+  },
+  {
+    "id": "prod-28",
+    "title": "HEMO-BOOST IRON+ (Chelated Haemoglobin & Stamina Liquid)",
+    "slug": "hemo-boost-iron-tonic",
+    "sku": "AMX-HEMO-28",
+    "category": "Metabolic & Energy Boosters",
+    "subCategory": "Phosphorus & Hemoglobin Tonic",
+    "summary": "High-Absorption Ferrous Gluconate, Chelated Copper, Cobalt, Folic Acid & Vitamin B12 Hematinic Liquid for Anemia & Recovery.",
+    "description": "HEMO-BOOST IRON+ is a concentrated hematinic & blood-builder formulation engineered to combat parasitic anemia, tick fever (Theileriosis/Babesiosis) weakness, post-parturition blood loss, and poor stamina. Combines chelated iron with essential erythropoietic co-factors Copper, Cobalt, Folic Acid, and B12.",
+    "targetAnimals": [
+      "COW",
+      "BUFFALO",
+      "HORSE",
+      "GOAT",
+      "SHEEP",
+      "PET"
+    ],
+    "isFeatured": false,
+    "isBestSeller": false,
+    "image": "/images/animex-hemo-boost.jpg",
+    "images": [
+      "/images/animex-hemo-boost.jpg",
+      "/images/angles/hemo-boost-iron-tonic-side.jpg",
+      "/images/angles/hemo-boost-iron-tonic-angle34.jpg",
+      "/images/angles/hemo-boost-iron-tonic-top.jpg",
+      "/images/angles/hemo-boost-iron-tonic-back.jpg"
+    ],
+    "videoUrl": "/videos/liquid-formulation-assay.mp4",
+    "variants": [
+      "500 ml Bottle",
+      "1 Litre Bottle",
+      "5 Litre Can"
+    ],
+    "variantMrps": {
+      "500 ml Bottle": "₹230",
+      "1 Litre Bottle": "₹430",
+      "5 Litre Can": "₹1,920"
+    },
+    "benefits": [
+      "Rapidly elevates hemoglobin (Hb%) and PCV counts after tick fever, blood protozoa & heavy worms",
+      "Ferrous Gluconate delivers gentle GI absorption without black stools or stomach irritation",
+      "Folic Acid, Cobalt & Vitamin B12 accelerate bone-marrow red blood cell maturation cleanly",
+      "Chelated Copper activates iron mobilization for rapid energy & pink mucous membranes",
+      "Restores vigor and race/work stamina in horses, breeding bucks, and heavily lactating cows",
+      "Palatable caramel-flavored liquid easily accepted orally by calves, foals, goats, and dogs"
+    ],
+    "ingredients": [
+      {
+        "name": "Ferrous Gluconate & Chelated Iron",
+        "quantity": "450 mg"
+      },
+      {
+        "name": "Copper Glycinate & Cobalt Sulphate",
+        "quantity": "60 mg / 30 mg"
+      },
+      {
+        "name": "Folic Acid & Vitamin B12 (Cyanocobalamin)",
+        "quantity": "15 mg / 250 mcg"
+      },
+      {
+        "name": "Vitamin B-Complex & Liver Fraction Base",
+        "quantity": "Fortified q.s."
+      }
+    ],
+    "dosage": "Cow, Buffalo & Horse: 50 ml twice daily for 10 days | Calves, Sheep & Goat: 15–20 ml daily | Dogs: 5–10 ml daily.",
+    "diseases": [
+      "liver-dysfunction-toxin",
+      "nutritional-deficiency-milk-drop",
+      "parasitic-worm-infestation"
+    ],
+    "mrp": "₹230 – ₹1,920 (Pack-wise Price)",
+    "storageInfo": "Store in a cool dark place. Keep bottle upright and sealed. Shelf Life: 24 Months."
+  },
+  {
+    "id": "prod-29",
+    "title": "ROP-CLEAR BOLUS (Ecbolic Placenta Expulsion & Uterine Care)",
+    "slug": "rop-clear-bolus",
+    "sku": "AMX-ROPC-29",
+    "category": "Uterine & Fertility Boosters",
+    "subCategory": "Retention of Placenta & Prolapse",
+    "summary": "Safe Herbal Ecbolic Bolus Powered by Harmala, Lodhra, Kalonji, Ashoka & Chelated Minerals for Rapid Placenta Expulsion & Cleansing.",
+    "description": "ROP-CLEAR BOLUS is a non-hormonal herbal uterine stimulant formulated specifically for Retention of Placenta (ROP), sluggish post-calving uterine contractions, and lochial cleansing. Gently stimulates rhythmic myometrial tone to detach retained membranes cleanly without painful manual traction or endometritis risk.",
+    "targetAnimals": [
+      "COW",
+      "BUFFALO",
+      "GOAT",
+      "SHEEP"
+    ],
+    "isFeatured": false,
+    "isBestSeller": false,
+    "image": "/images/animex-rop-clear.jpg",
+    "images": [
+      "/images/animex-rop-clear.jpg",
+      "/images/angles/rop-clear-bolus-side.jpg",
+      "/images/angles/rop-clear-bolus-angle34.jpg",
+      "/images/angles/rop-clear-bolus-top.jpg",
+      "/images/angles/rop-clear-bolus-back.jpg"
+    ],
+    "videoUrl": "/videos/cattle-farm-herd.mp4",
+    "variants": [
+      "4 Bolus Strip",
+      "20 Bolus Pack"
+    ],
+    "variantMrps": {
+      "4 Bolus Strip": "₹150",
+      "20 Bolus Pack": "₹690"
+    },
+    "benefits": [
+      "Stimulates safe physiological uterine contractions to drop retained placenta within 6–12 hours",
+      "Eliminates traumatic manual removal that damages delicate endometrial caruncles",
+      "Flushes out foul-smelling lochial discharge and prevents secondary metritis or pyometra",
+      "Promotes prompt uterine involution so cows return to fertile post-calving estrus on schedule",
+      "Anti-inflammatory botanicals Kalonji & Ashoka soothe post-partum uterine tissue safely",
+      "Scored golden-foil protected bolus easy to dose orally immediately after calving"
+    ],
+    "ingredients": [
+      {
+        "name": "Peganum harmala (Harmala) Seed Extract",
+        "quantity": "450 mg"
+      },
+      {
+        "name": "Symplocos racemosa (Lodhra) & Ashoka",
+        "quantity": "350 mg"
+      },
+      {
+        "name": "Nigella sativa (Kalonji) & Ulu",
+        "quantity": "300 mg"
+      },
+      {
+        "name": "Chelated Iron, Copper & Ergometrine-Free Base",
+        "quantity": "Standardized"
+      }
+    ],
+    "dosage": "Immediately post-calving / ROP cases: 2 Bolus twice daily for 2–4 days in Cow & Buffalo | Goats & Sheep: 1 Bolus twice daily.",
+    "diseases": [
+      "infertility-anestrus",
+      "milk-fever-hypocalcemia"
+    ],
+    "mrp": "₹150 – ₹690 (Pack-wise Price)",
+    "storageInfo": "Keep strips sealed in dry carton away from sunlight. Shelf Life: 24 Months."
+  },
+  {
+    "id": "prod-30",
+    "title": "PROLAPSE-CARE PLUS (Herbal Uterine Tone & Calcium Granules)",
+    "slug": "prolapse-care-powder",
+    "sku": "AMX-PRLP-30",
+    "category": "Uterine & Fertility Boosters",
+    "subCategory": "Retention of Placenta & Prolapse",
+    "summary": "Specialized Astringent Herbs (Ashoka, Lodhra, Shatavari) + Ionic Calcium & Phosphorus Granules for Pre/Post-Calving Vaginal & Uterine Prolapse.",
+    "description": "PROLAPSE-CARE PLUS combines muscular-toning astringent herbs Ashoka, Lodhra, and Shatavari with fast-absorbing Ionic Calcium, Phosphorus, and Vitamin D3. Relieves pelvic ligament laxity, straining, and pre-partum vaginal/cervical prolapse (phool-bahar / prolapse) safely during advanced pregnancy.",
+    "targetAnimals": [
+      "COW",
+      "BUFFALO",
+      "GOAT",
+      "SHEEP"
+    ],
+    "isFeatured": false,
+    "isBestSeller": false,
+    "image": "/images/animex-prolapse-care.jpg",
+    "images": [
+      "/images/animex-prolapse-care.jpg",
+      "/images/angles/prolapse-care-powder-side.jpg",
+      "/images/angles/prolapse-care-powder-angle34.jpg",
+      "/images/angles/prolapse-care-powder-top.jpg",
+      "/images/angles/prolapse-care-powder-back.jpg"
+    ],
+    "videoUrl": "/videos/cattle-farm-herd.mp4",
+    "variants": [
+      "500 g Jar",
+      "1 kg Jar"
+    ],
+    "variantMrps": {
+      "500 g Jar": "₹310",
+      "1 kg Jar": "₹580"
+    },
+    "benefits": [
+      "Strengthens weak broad uterine & pelvic ligaments in heavily pregnant cows and buffaloes",
+      "Reduces abdominal straining (tenesmus) and mucosal irritation in vaginal prolapse cases",
+      "Balances late-gestation Calcium-Phosphorus ratio essential for smooth muscular sphincter tone",
+      "Lodhra & Ashoka bio-astringents soothe inflamed reproductive mucosa without harsh chemicals",
+      "Safe to feed daily throughout the final trimester without risking premature parturition",
+      "Also improves post-reposition recovery cleanly after veterinary prolapse suturing"
+    ],
+    "ingredients": [
+      {
+        "name": "Saraca indica (Ashoka) Bark Extract",
+        "quantity": "3,000 mg"
+      },
+      {
+        "name": "Symplocos racemosa (Lodhra) & Shatavari",
+        "quantity": "2,500 mg"
+      },
+      {
+        "name": "Ionic Calcium & Available Phosphorus",
+        "quantity": "Balanced Matrix"
+      },
+      {
+        "name": "Vitamin D3, Vit. E & Soothing Probiotic Herbs",
+        "quantity": "Standardized"
+      }
+    ],
+    "dosage": "Pregnant Cow & Buffalo: 50 g daily mixed in feed or jaggery for 10–20 days | Acute Prolapse support: 50 g twice daily | Goat & Sheep: 15–20 g daily.",
+    "diseases": [
+      "infertility-anestrus",
+      "milk-fever-hypocalcemia",
+      "bone-weakness-deficiency"
+    ],
+    "mrp": "₹310 – ₹580 (Pack-wise Price)",
+    "storageInfo": "Seal jar tightly after use. Store in a cool, dry place. Shelf Life: 24 Months."
+  },
+  {
+    "id": "prod-31",
+    "title": "ANIMEX BYPASS FAT-PRO (Rumen-Protected Energy & Milk Fat Booster)",
+    "slug": "animex-bypass-fat",
+    "sku": "AMX-BYPF-31",
+    "category": "Mineral Mixtures",
+    "subCategory": "Bypass Fat & Energy Granules",
+    "summary": "99% Rumen-Protected Calcium Salts of Palm Fatty Acids + Bypass Protein, Niacin & Live Yeast for Peak Lactation & Higher Milk Fat.",
+    "description": "ANIMEX BYPASS FAT-PRO is an energy-dense rumen-protected bypass fat and amino-acid supplement engineered for high-yielding crossbred cows and Murrah buffaloes producing 15–40+ litres/day. Bypasses rumen fermentation cleanly to absorb directly in the small intestine, fueling maximum milk yield, fat %, and early post-calving body condition.",
+    "targetAnimals": [
+      "COW",
+      "BUFFALO",
+      "GOAT"
+    ],
+    "isFeatured": true,
+    "isBestSeller": false,
+    "image": "/images/animex-bypass-fat.jpg",
+    "images": [
+      "/images/animex-bypass-fat.jpg",
+      "/images/angles/animex-bypass-fat-side.jpg",
+      "/images/angles/animex-bypass-fat-angle34.jpg",
+      "/images/angles/animex-bypass-fat-top.jpg",
+      "/images/angles/animex-bypass-fat-back.jpg"
+    ],
+    "videoUrl": "/videos/dairy-cow-nutrition.mp4",
+    "variants": [
+      "1 kg Pack",
+      "5 kg Bucket",
+      "25 kg Bag"
+    ],
+    "variantMrps": {
+      "1 kg Pack": "₹290",
+      "5 kg Bucket": "₹1,320",
+      "25 kg Bag": "₹5,950"
+    },
+    "benefits": [
+      "Delivers concentrated metabolizable energy without lowering rumen pH or depressing fiber digestion",
+      "Boosts daily milk fat percentage cleanly by 0.4–0.8% and elevates peak daily milk litres",
+      "Eliminates Negative Energy Balance (NEB) and prevents rapid body weight loss post-calving",
+      "Improves progesterone synthesis and follicular strength for higher first-service conception",
+      "Free-flowing non-sticky granular prills resist caking even in hot 45°C summer dairy sheds",
+      "Includes live yeast culture and Niacin for synchronized intestinal energy & hepatic utilization"
+    ],
+    "ingredients": [
+      {
+        "name": "Rumen-Protected Bypass Fat (Ca-LCFA)",
+        "quantity": "99% Pure Granular"
+      },
+      {
+        "name": "Bypass Protein & Limiting Amino Acids",
+        "quantity": "10.0%"
+      },
+      {
+        "name": "Niacinamide (Vitamin B3)",
+        "quantity": "2,000 mg / kg"
+      },
+      {
+        "name": "Live Saccharomyces cerevisiae Yeast",
+        "quantity": "Active Base"
+      }
+    ],
+    "dosage": "Dairy Cows & Buffaloes (10–20L yield): 100 g daily | High Yielders (20L+): 150–200 g daily top-dressed on feed | Lactating Goats: 20 g daily.",
+    "diseases": [
+      "nutritional-deficiency-milk-drop",
+      "infertility-anestrus",
+      "milk-fever-hypocalcemia"
+    ],
+    "mrp": "₹290 – ₹5,950 (Pack-wise Price)",
+    "storageInfo": "Keep bucket/bag sealed in a cool dry shed below 30°C. Shelf Life: 24 Months."
   }
 ];
 
